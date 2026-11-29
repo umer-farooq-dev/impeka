@@ -84,6 +84,31 @@
                 </div>
             </div>
         </form>
+        <form action="{{ route('admin.settings.system-setup.login-settings.admin-two-factor') }}" method="post" class="mt-3">
+            @csrf
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-1 text-capitalize d-flex align-items-center gap-2">
+                        <i class="fi fi-sr-shield-keyhole text-primary d-flex"></i>
+                        {{ translate('Two-factor authentication') }}
+                    </h3>
+                    <p class="mb-0 fs-12 text-muted">
+                        {{ translate('Let admin and staff protect their login with an authenticator app code. Each person turns it on from their profile page.') }}
+                    </p>
+                </div>
+                <div class="card-body">
+                    <div class="p-12 p-sm-20 bg-section rounded d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                        <label class="switcher" for="admin-two-factor-status">
+                            <input class="switcher_input" type="checkbox" value="1" name="status" id="admin-two-factor-status" {{ getWebConfig(name: 'admin_two_factor_status') ? 'checked' : '' }}>
+                            <span class="switcher_control"></span>
+                        </label>
+                        <button type="{{ getDemoModeFormButton(type: 'button') }}" class="btn btn-primary px-4 w-120 h-40 {{ getDemoModeFormButton(type: 'class') }}">
+                            <i class="fi fi-sr-disk"></i> {{ translate('Save') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 @include("layouts.admin.partials.offcanvas._login-url")

@@ -7,6 +7,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Setting\System\CustomerLoginSetupUpdateRequest;
 use App\Http\Requests\Admin\Setting\System\LoginSetupUpdateRequest;
 use App\Http\Requests\Admin\Setting\System\OtpSetupUpdateRequest;
+use App\Services\New\Auth\AdminTwoFactorService;
 use App\Services\New\BusinessSettingService;
 use App\Services\New\LoginSetupService;
 use App\Services\New\SettingService;
@@ -142,6 +143,14 @@ class SystemLoginSetupController extends BaseController
     public function getLoginSetupView(): View
     {
         return view('admin-views.system-setup.login-settings.login-url-setup');
+    }
+
+    public function updateAdminTwoFactorStatus(Request $request): RedirectResponse
+    {
+        $this->businessSettingService->updateOrInsert(params: ['type' => AdminTwoFactorService::SETTING_KEY], data: ['value' => $request->boolean('status') ? 1 : 0]);
+        ToastMagic::success(translate('Updated successfully'));
+
+        return back();
     }
 
     public function updateLoginSetupView(LoginSetupUpdateRequest $request): RedirectResponse

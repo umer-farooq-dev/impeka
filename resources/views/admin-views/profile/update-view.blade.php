@@ -258,5 +258,52 @@
                 </form>
             </div>
         </div>
+        @if($twoFactorAvailable)
+            <div class="card mt-3" id="two-factor-div">
+                <div class="card-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/password-lock.svg') }}" alt="">
+                        <div>
+                            <h4 class="card-title m-0 fs-16">{{ translate('Two-factor authentication') }}</h4>
+                            <p class="fs-12 mb-0">{{ translate('Ask for a code from an authenticator app every time you sign in') }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if($twoFactorEnabled)
+                        <p class="mb-3"><span class="badge text-bg-success badge-success">{{ translate('On') }}</span> {{ translate('Two-factor authentication protects your account.') }}</p>
+                        <form action="{{ route('admin.profile.two-factor.disable') }}" method="post" class="d-flex gap-2 flex-wrap align-items-end">
+                            @csrf
+                            <div class="form-group mb-0">
+                                <label class="form-label" for="two-factor-disable-code">{{ translate('Enter a code to turn it off') }}</label>
+                                <input type="text" class="form-control" name="code" id="two-factor-disable-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline-danger">{{ translate('Turn Off') }}</button>
+                        </form>
+                    @elseif($twoFactorSetup)
+                        <div class="row g-4 align-items-center">
+                            <div class="col-md-auto text-center">
+                                {!! DNS2D::getBarcodeSVG($twoFactorSetup['uri'], 'QRCODE,M', 4, 4) !!}
+                            </div>
+                            <div class="col-md">
+                                <ol class="fs-14 ps-3">
+                                    <li>{{ translate('Install an authenticator app such as Google Authenticator or Microsoft Authenticator') }}</li>
+                                    <li>{{ translate('Scan this QR code, or enter the key manually') }}: <code class="user-select-all">{{ $twoFactorSetup['secret'] }}</code></li>
+                                    <li>{{ translate('Enter the 6-digit code from the app to turn it on') }}</li>
+                                </ol>
+                                <form action="{{ route('admin.profile.two-factor.enable') }}" method="post" class="d-flex gap-2 flex-wrap align-items-end">
+                                    @csrf
+                                    <div class="form-group mb-0">
+                                        <label class="form-label" for="two-factor-enable-code">{{ translate('Code') }}</label>
+                                        <input type="text" class="form-control" name="code" id="two-factor-enable-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">{{ translate('Turn On') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 @endsection
