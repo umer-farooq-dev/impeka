@@ -37,6 +37,7 @@ use App\Http\Controllers\Admin\POS\POSOrderController;
 use App\Http\Controllers\Admin\Product\AttributeController;
 use App\Http\Controllers\Admin\Product\BrandController;
 use App\Http\Controllers\Admin\Product\CategoryController;
+use App\Http\Controllers\Admin\Order\ExchangeRequestController;
 use App\Http\Controllers\Admin\Product\ProductAuthenticityController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ReviewController;
@@ -265,6 +266,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('multiple-product-details', 'getMultipleProductDetailsView')->name('multiple-product-details');
             Route::get('search', 'getSearchedProductsView')->name('search-product');
             Route::get('search-all-product', 'getSearchedAllProductsView')->name('search-all-type-product');
+        });
+    });
+
+    Route::group(['prefix' => 'retail/exchange-requests', 'as' => 'retail.exchange-requests.', 'middleware' => ['module:retail.orders']], function () {
+        Route::controller(ExchangeRequestController::class)->group(function () {
+            Route::get('', 'index')->name('index');
+            Route::post('status', 'updateStatus')->name('status');
         });
     });
 

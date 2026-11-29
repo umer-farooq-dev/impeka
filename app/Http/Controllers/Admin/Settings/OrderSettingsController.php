@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Setting\Business\OrderUpdateRequest;
 use App\Services\New\BusinessSettingService;
+use App\Services\New\ExchangeRequestService;
 use App\Traits\BusinessModuleScopeTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -57,6 +58,7 @@ class OrderSettingsController extends BaseController
             'billingInputByCustomer' => (bool) $settings->get(BusinessSettingService::BILLING_INPUT_BY_CUSTOMER),
             'guestCheckout' => (bool) $settings->get(BusinessSettingService::GUEST_CHECKOUT),
             'orderFulfillmentStages' => (bool) $settings->get(BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS),
+            'exchangeSettings' => app(ExchangeRequestService::class)->settings(),
         ];
     }
 
@@ -69,6 +71,10 @@ class OrderSettingsController extends BaseController
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_VERIFICATION], data: ['value' => $data[BusinessSettingService::ORDER_VERIFICATION] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GUEST_CHECKOUT], data: ['value' => $data[BusinessSettingService::GUEST_CHECKOUT] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS], data: ['value' => $data[BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS] ?? 0]);
+            $this->businessSettingService->updateOrInsert(params: ['type' => ExchangeRequestService::SETTING_KEY], data: ['value' => json_encode([
+                'status' => (int) ($data['product_exchange_status'] ?? 0),
+                'day_limit' => (int) ($data['product_exchange_day_limit'] ?? ExchangeRequestService::DEFAULT_SETTINGS['day_limit']),
+            ])]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::FREE_DELIVERY_STATUS], data: ['value' => $data[BusinessSettingService::FREE_DELIVERY_STATUS] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::FREE_DELIVERY_RESPONSIBILITY], data: ['value' => $data[BusinessSettingService::FREE_DELIVERY_RESPONSIBILITY] ?? null]);
             $this->businessSettingService->updateOrInsert(

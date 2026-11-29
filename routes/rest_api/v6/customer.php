@@ -32,6 +32,7 @@ use App\Http\Controllers\RestAPI\v6\Customer\OrderPaymentController;
 use App\Http\Controllers\RestAPI\v6\Customer\OrderPlacementController;
 use App\Http\Controllers\RestAPI\v6\Customer\OrderTrackingController;
 use App\Http\Controllers\RestAPI\v6\Customer\AuthenticityController;
+use App\Http\Controllers\RestAPI\v6\Customer\ExchangeRequestController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductRecommendationController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductReviewController;
@@ -248,6 +249,12 @@ Route::controller(OrderTrackingController::class)->prefix('orders')->middleware(
     Route::post('track', 'track');
     Route::get('{id}/tracking', 'getTracking')->whereNumber('id');
     Route::get('{id}/status-history', 'getStatusHistory')->whereNumber('id');
+});
+
+Route::controller(ExchangeRequestController::class)->prefix('customer/exchanges')->middleware('auth:api')->group(function () {
+    Route::get('/', 'getList');
+    Route::get('eligibility/{orderDetailId}', 'getEligibility')->whereNumber('orderDetailId');
+    Route::post('/', 'create');
 });
 
 Route::controller(RefundController::class)->prefix('customer/refunds')->middleware('auth:api')->group(function () {

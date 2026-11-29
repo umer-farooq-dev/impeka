@@ -29,6 +29,24 @@
                     <div class="p-12 p-sm-20 bg-section rounded">
                         <div class="row g-4">
                             <div class="col-xl-6 col-md-6">
+                                <div class="border rounded p-3 h-100 bg-white d-flex flex-column gap-3">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span>
+                                            <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Product Exchange') }}</h5>
+                                            <p class="mb-0 fs-12">{{ translate('Customers can ask to exchange a delivered item for another size or colour. No money is refunded.') }}</p>
+                                        </span>
+                                        <label class="switcher" for="product-exchange-status">
+                                            <input class="switcher_input" type="checkbox" value="1" name="product_exchange_status" id="product-exchange-status" {{ $exchangeSettings['status'] ? 'checked' : '' }}>
+                                            <span class="switcher_control"></span>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="product-exchange-day-limit">{{ translate('Exchange period (days after delivery)') }}</label>
+                                        <input type="number" class="form-control" name="product_exchange_day_limit" id="product-exchange-day-limit" min="1" max="365" value="{{ $exchangeSettings['day_limit'] }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-6 col-md-6">
                                 <label class="d-flex justify-content-between align-items-start gap-3 border rounded p-3 user-select-none h-100 bg-white">
                                     <span>
                                         <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Fulfillment Stages') }}</h5>
