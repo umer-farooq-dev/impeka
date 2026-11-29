@@ -550,6 +550,17 @@
                                                         </tr>
                                                     @endif
                                                 @endforeach
+                                                @php($sizeGuideImage = $product->sizeGuideImageFullUrl())
+                                                @if($sizeGuideImage)
+                                                    <tr class="table-light">
+                                                        <th class="border-0 text-capitalize">
+                                                            <h3 class="fs-14" id="size-guide">{{ translate('Size Guide') }}</h3>
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><img loading="lazy" class="img-fluid" src="{{ getStorageImages(path: $sizeGuideImage, type: 'product') }}" alt="{{ translate('Size Guide') }}"></td>
+                                                    </tr>
+                                                @endif
                                                 </tbody>
                                             </table>
                                         </div>

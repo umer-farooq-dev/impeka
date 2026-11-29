@@ -77,6 +77,7 @@ class SubSubCategoryController extends BaseController
             data: $request->all(),
             position: CategoryService::POSITION_SUB_SUB_CATEGORY,
             metaImage: $request->file('meta_image'),
+            sizeGuideImage: $request->file('size_guide_image'),
         );
 
         $response === null
@@ -92,6 +93,7 @@ class SubSubCategoryController extends BaseController
             id: $id,
             data: $request->all(),
             metaImage: $request->file('meta_image'),
+            sizeGuideImage: $request->file('size_guide_image'),
         );
 
         $response === null

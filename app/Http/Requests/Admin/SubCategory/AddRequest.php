@@ -19,6 +19,13 @@ class AddRequest extends BaseRequest
         $rules = [
             'name' => 'required',
             'name.*' => ['nullable', 'string', 'max:'.CategoryService::NAME_MAX_LENGTH],
+            'size_guide_image' => getRulesStringForImageValidation(
+                rules: ['nullable', 'image'],
+                skipMimes: ['.svg'],
+                maxSize: getFileUploadMaxSize(unit: 'kb'),
+                isDisallowed: true
+            ),
+            'remove_size_guide_image' => 'nullable|boolean',
             'priority' => 'required',
             'parent_id' => 'required',
         ];
@@ -43,6 +50,8 @@ class AddRequest extends BaseRequest
             'parent_id.required' => $this->parentRequiredMessage(),
             'image.required' => translate('Category image is required'),
             'image.mimes' => translate('Category image must be').getFileUploadFormats(skip: '.svg', asMessage: 'true'),
+            'size_guide_image.mimes' => translate('Size guide image must be').getFileUploadFormats(skip: '.svg', asMessage: 'true'),
+            'size_guide_image.max' => translate('Size guide image must not exceed').getFileUploadMaxSize().'MB',
             'image.max' => translate('Category image must not exceed').getFileUploadMaxSize().'MB',
         ];
     }

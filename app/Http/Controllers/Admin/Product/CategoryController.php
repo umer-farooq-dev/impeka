@@ -134,6 +134,7 @@ class CategoryController extends BaseController
             position: CategoryService::POSITION_CATEGORY,
             image: $request->file('image'),
             metaImage: $request->file('meta_image'),
+            sizeGuideImage: $request->file('size_guide_image'),
         );
 
         updateSetupGuideCacheKey(key: 'category_setup', panel: 'admin');
@@ -158,6 +159,7 @@ class CategoryController extends BaseController
             data: $request->all(),
             image: $request->file('image'),
             metaImage: $request->file('meta_image'),
+            sizeGuideImage: $request->file('size_guide_image'),
         );
 
         if ($category === null) {

@@ -79,6 +79,7 @@ class SubCategoryController extends BaseController
             position: CategoryService::POSITION_SUB_CATEGORY,
             image: $request->file('image'),
             metaImage: $request->file('meta_image'),
+            sizeGuideImage: $request->file('size_guide_image'),
         );
 
         $response === null
@@ -100,6 +101,7 @@ class SubCategoryController extends BaseController
                 data: $request->all(),
                 image: $request->file('image'),
                 metaImage: $request->file('meta_image'),
+                sizeGuideImage: $request->file('size_guide_image'),
             );
 
             if ($category !== null && $isMovingToNewParent) {

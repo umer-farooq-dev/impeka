@@ -35,6 +35,8 @@ class Category extends Model
         'slug',
         'icon',
         'icon_storage_type',
+        'size_guide_image',
+        'size_guide_image_storage_type',
         'parent_id',
         'position',
         'business_module',
@@ -119,6 +121,15 @@ class Category extends Model
         $value = $this->icon;
 
         return $this->storageLink('category', $value, $this->icon_storage_type ?? 'public');
+    }
+
+    public function getSizeGuideImageFullUrlAttribute(): ?array
+    {
+        if (empty($this->size_guide_image)) {
+            return null;
+        }
+
+        return $this->storageLink('category', $this->size_guide_image, $this->size_guide_image_storage_type ?? 'public');
     }
 
     protected $appends = ['icon_full_url'];

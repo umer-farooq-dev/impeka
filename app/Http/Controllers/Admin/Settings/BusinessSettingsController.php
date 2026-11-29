@@ -330,6 +330,7 @@ class BusinessSettingsController extends BaseController
             BusinessSettingService::PRODUCT_EXTRA_DETAIL_FIELDS,
             array_map(fn (string $field): int => $request->boolean('product_'.$field.'_status') ? 1 : 0, BusinessSettingService::PRODUCT_EXTRA_DETAIL_FIELDS),
         ))]);
+        $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::PRODUCT_SIZE_GUIDE_STATUS], data: ['value' => $request->boolean('product_size_guide_status') ? 1 : 0]);
 
         ToastMagic::success(translate('Updated successfully'));
 

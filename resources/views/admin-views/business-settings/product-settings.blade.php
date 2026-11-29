@@ -210,6 +210,19 @@
                                         </div>
                                     </div>
                                 @endforeach
+                                <div class="col-xl-4 col-md-6">
+                                    <div class="form-check d-flex gap-10">
+                                        <input class="form-check-input checkbox--input checkbox--input-lg" type="checkbox"
+                                               name="product_size_guide_status" id="product-size-guide-status" value="1"
+                                               {{ getWebConfig(name: 'product_size_guide_status') ? 'checked' : '' }}>
+                                        <div class="flex-grow-1">
+                                            <label for="product-size-guide-status" class="form-label text-dark fw-semibold mb-1 user-select-none">
+                                                {{ translate('Size Guide') }}
+                                            </label>
+                                            <p class="fs-12 mb-0">{{ translate('Size chart uploaded on each category, shown on the product page') }}</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

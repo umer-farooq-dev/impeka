@@ -233,6 +233,53 @@
                             </p>
                         </div>
                     @endif
+                    @if(getWebConfig(name: 'product_size_guide_status'))
+                        <div class="d-flex flex-column gap-20 mt-4">
+                            <div class="text-center">
+                                <label for="category-size-guide-image" class="form-label fw-semibold mb-1">
+                                    {{ translate('Size Guide') }}
+                                </label>
+                                <p class="fs-12 mb-0">{{ translate('Upload a size chart. Products in this category and its sub categories show it on the product page') }}</p>
+                            </div>
+                            <div class="upload-file">
+                                <input type="file" name="size_guide_image" id="category-size-guide-image"
+                                       class="upload-file__input single_file_input"
+                                       data-max-size="{{ getFileUploadMaxSize() }}"
+                                       accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}">
+                                <label class="upload-file__wrapper">
+                                    <div class="upload-file-textbox text-center">
+                                        <img width="34" height="34" class="svg"
+                                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}"
+                                             alt="image upload">
+                                        <h6 class="mt-1 fw-medium lh-base text-center">
+                                            <span class="text-info">{{ translate('Click to upload') }}</span><br>
+                                            {{ translate('Or drag and drop') }}
+                                        </h6>
+                                    </div>
+                                    <img class="upload-file-img" loading="lazy" src="{{ getStorageImages(path: $category->size_guide_image_full_url, type: 'backend-basic') ?? '' }}" data-default-src="{{ getStorageImages(path: $category->size_guide_image_full_url, type: 'backend-basic') ?? '' }}" alt="">
+                                </label>
+                                <div class="overlay">
+                                    <div class="d-flex gap-10 justify-content-center align-items-center h-100">
+                                        <button type="button" class="btn btn-outline-info icon-btn view_btn">
+                                            <i class="fi fi-sr-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info icon-btn edit_btn">
+                                            <i class="fi fi-rr-camera"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            @if($category->size_guide_image)
+                                <div class="form-check d-flex justify-content-center gap-2">
+                                    <input class="form-check-input" type="checkbox" name="remove_size_guide_image" value="1" id="remove-size-guide-image">
+                                    <label class="form-check-label fs-12" for="remove-size-guide-image">{{ translate('Remove size guide') }}</label>
+                                </div>
+                            @endif
+                            <p class="fs-10 mb-0 text-center">
+                                {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
+                            </p>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="p-12 p-sm-20 bg-section rounded">

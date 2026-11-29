@@ -547,6 +547,13 @@
                                                         </div>
                                                     @endif
                                                 @endforeach
+                                                @php($sizeGuideImage = $product->sizeGuideImageFullUrl())
+                                                @if($sizeGuideImage)
+                                                    <div class="col-12 mt-3 text-body" id="size-guide">
+                                                        <div class="fw-bold fs-14 text-capitalize mb-1">{{ translate('Size Guide') }}</div>
+                                                        <img loading="lazy" class="img-fluid" src="{{ getStorageImages(path: $sizeGuideImage, type: 'product') }}" alt="{{ translate('Size Guide') }}">
+                                                    </div>
+                                                @endif
                                             </div>
                                             @if (!$product['details'] && ($product->video_url == null || !(str_contains($product->video_url, "youtube.com/embed/"))))
                                                 <div>

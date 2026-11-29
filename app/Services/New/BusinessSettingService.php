@@ -154,6 +154,8 @@ class BusinessSettingService extends BaseService
 
     public const PRODUCT_EXTRA_DETAIL_FIELDS = ['material', 'care_instructions', 'fit_notes'];
 
+    public const PRODUCT_SIZE_GUIDE_STATUS = 'product_size_guide_status';
+
     public const REFERRAL_EARNING_CUSTOMER = 'ref_earning_customer';
 
     public const REFERRAL_EARNING_EXCHANGE_RATE = 'ref_earning_exchange_rate';
