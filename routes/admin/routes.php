@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\Analytics;
 use App\Http\Controllers\Admin\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Auth\TwoFactorController;
 use App\Http\Controllers\Admin\BusinessModuleController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\CategoryShippingCostController;
@@ -133,6 +134,8 @@ Route::group(['prefix' => 'login'], function () {
     }
 
     Route::get('recaptcha/{tmp}', [LoginController::class, 'generateReCaptcha'])->name('recaptcha');
+    Route::get('two-factor', [TwoFactorController::class, 'index'])->name('admin.auth.two-factor');
+    Route::post('two-factor', [TwoFactorController::class, 'verify'])->middleware('throttle:10,1');
     Route::get('{loginUrl}', [LoginController::class, 'index']);
     Route::post('/', [LoginController::class, 'login'])->name('login');
 });
@@ -207,6 +210,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
             Route::patch('update/{id}', 'updatePassword');
+            Route::post('two-factor/enable', 'enableTwoFactor')->name('two-factor.enable');
+            Route::post('two-factor/disable', 'disableTwoFactor')->name('two-factor.disable');
         });
     });
 
@@ -976,6 +981,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
 
                     Route::get('login-url-setup', 'getLoginSetupView')->name('login-url-setup');
                     Route::post('login-url-setup', 'updateLoginSetupView');
+                    Route::post('admin-two-factor', 'updateAdminTwoFactorStatus')->name('admin-two-factor');
                 });
             });
 

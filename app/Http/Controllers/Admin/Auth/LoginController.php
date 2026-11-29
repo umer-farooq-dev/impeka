@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Auth\LoginRequest;
 use App\Services\New\Auth\AdminAuthService;
+use App\Services\New\Auth\AdminTwoFactorService;
 use App\Services\New\BusinessSettingService;
 use App\Traits\CaptchaSessionTrait;
 use Carbon\CarbonInterval;
@@ -30,6 +31,7 @@ class LoginController extends Controller
     public function __construct(
         private readonly AdminAuthService $adminAuthService,
         private readonly BusinessSettingService $businessSettingService,
+        private readonly AdminTwoFactorService $adminTwoFactorService,
     ) {
         $this->middleware('guest:admin', ['except' => ['logout']]);
     }
@@ -114,6 +116,21 @@ class LoginController extends Controller
                     ? translate('Please login from the admin login page')
                     : translate('Please login from the employee login page'),
             );
+        }
+
+        if ($this->adminTwoFactorService->requiresCode(admin: $admin)) {
+            session()->put(AdminTwoFactorService::PENDING_LOGIN_SESSION_KEY, [
+                'admin_id' => $admin->id,
+                'remember' => (bool) $request['remember'],
+                'identity' => $identity,
+                'expires_at' => now()->addSeconds(AdminTwoFactorService::PENDING_LOGIN_TTL_SECONDS)->timestamp,
+                'attempts' => 0,
+            ]);
+            $twoFactorUrl = route('admin.auth.two-factor');
+
+            return $request->expectsJson() || $request->ajax()
+                ? response()->json(['redirect_url' => $twoFactorUrl])
+                : redirect($twoFactorUrl);
         }
 
         auth('admin')->login($admin, (bool) $request['remember']);

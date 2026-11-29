@@ -67,10 +67,12 @@ class Admin extends Authenticatable
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'status' => 'boolean',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_enabled_at' => 'datetime',
     ];
 
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'two_factor_secret',
     ];
 
     public function role(): BelongsTo
