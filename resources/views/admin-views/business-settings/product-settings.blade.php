@@ -223,6 +223,19 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-xl-4 col-md-6">
+                                    <div class="form-check d-flex gap-10">
+                                        <input class="form-check-input checkbox--input checkbox--input-lg" type="checkbox"
+                                               name="limited_edition_status" id="limited-edition-status" value="1"
+                                               {{ getWebConfig(name: 'limited_edition_status') ? 'checked' : '' }}>
+                                        <div class="flex-grow-1">
+                                            <label for="limited-edition-status" class="form-label text-dark fw-semibold mb-1 user-select-none">
+                                                {{ translate('Limited Editions') }}
+                                            </label>
+                                            <p class="fs-12 mb-0">{{ translate('Launch time, VIP early access and per-customer purchase limits on products') }}</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

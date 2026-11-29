@@ -3284,6 +3284,22 @@ abstract class ProductService extends BaseService
         return $index === false ? ($data[$field][0] ?? null) : ($data[$field][$index] ?? null);
     }
 
+    protected function limitedEditionAttributes(array $data, ?Model $product): array
+    {
+        if (! array_key_exists('is_limited_edition', $data)) {
+            return $product === null ? ['is_limited_edition' => 0] : [];
+        }
+
+        $isLimited = filter_var($data['is_limited_edition'], FILTER_VALIDATE_BOOLEAN);
+
+        return [
+            'is_limited_edition' => $isLimited ? 1 : 0,
+            'launch_at' => $isLimited && filled($data['launch_at'] ?? null) ? $data['launch_at'] : null,
+            'purchase_limit' => $isLimited && (int) ($data['purchase_limit'] ?? 0) > 0 ? (int) $data['purchase_limit'] : null,
+            'early_access_tier' => $isLimited && filled($data['early_access_tier'] ?? null) ? $data['early_access_tier'] : null,
+        ];
+    }
+
     protected function baseLocaleValueOrCurrent(array $data, string $field, Model $product): mixed
     {
         return array_key_exists($field, $data) ? $this->baseLocaleValue($data, $field) : $product->getRawOriginal($field);
@@ -3353,6 +3369,7 @@ abstract class ProductService extends BaseService
             'material' => $this->baseLocaleValue($data, 'material'),
             'care_instructions' => $this->baseLocaleValue($data, 'care_instructions'),
             'fit_notes' => $this->baseLocaleValue($data, 'fit_notes'),
+            ...$this->limitedEditionAttributes(data: $data, product: null),
             'colors' => json_encode($isPhysical && $this->hasColors($data) ? $data['colors'] : []),
             'choice_options' => json_encode($isPhysical ? $this->getChoiceOptions($data) : []),
             'unit_price' => currencyConverter(amount: $data['unit_price'] ?? 0),
@@ -3447,6 +3464,7 @@ abstract class ProductService extends BaseService
             'material' => $this->baseLocaleValueOrCurrent($data, 'material', $product),
             'care_instructions' => $this->baseLocaleValueOrCurrent($data, 'care_instructions', $product),
             'fit_notes' => $this->baseLocaleValueOrCurrent($data, 'fit_notes', $product),
+            ...$this->limitedEditionAttributes(data: $data, product: $product),
             'colors' => json_encode($isPhysical && $this->hasColors($data) ? $data['colors'] : []),
             'choice_options' => json_encode($isPhysical ? $this->getChoiceOptions($data) : []),
             'unit_price' => currencyConverter(amount: $data['unit_price'] ?? 0),
