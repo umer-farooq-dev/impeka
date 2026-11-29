@@ -36,6 +36,8 @@ class UpdateRequest extends BaseRequest
                 isDisallowed: true
             ),
             'remove_size_guide_image' => 'nullable|boolean',
+            'size_chart' => 'nullable|array|max:8',
+            'size_chart.*.size' => 'nullable|string|max:20',
             'priority' => 'required',
         ];
     }

@@ -8,12 +8,14 @@ use App\Http\Resources\V6\Customer\ProductDetailResource;
 use App\Http\Resources\V6\Customer\ProductResource;
 use App\Http\Resources\V6\Customer\ShippingMethodResource;
 use App\Services\New\ColorService;
+use App\Services\New\CompleteTheLookService;
 use App\Services\New\OrderDetailService;
 use App\Services\New\ProductCompareService;
 use App\Services\New\ProductRetailService;
 use App\Services\New\RestockProductCustomerService;
 use App\Services\New\RestockProductService;
 use App\Services\New\ShippingMethodService;
+use App\Services\New\SizeRecommendationService;
 use App\Services\New\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -93,6 +95,39 @@ class ProductController extends BaseApiController
         auth: false,
         guard: 'api',
     )]
+    public function getSizeRecommendation(Request $request, string $slug): JsonResponse
+    {
+        $request->validate(['bust' => 'nullable|numeric|min:30|max:250', 'waist' => 'nullable|numeric|min:30|max:250', 'hips' => 'nullable|numeric|min:30|max:250']);
+        $product = $this->productRetailService->findBy(filters: ['slug' => $slug]);
+        $sizeService = app(SizeRecommendationService::class);
+
+        if ($product === null) {
+            return $this->responseFormatter(config: config('response.product_not_found'));
+        }
+
+        $chart = $sizeService->isEnabled() ? $sizeService->chartForProduct($product) : null;
+
+        return $this->responseFormatter(config: config('response.data_fetched'), content: [
+            'available' => $chart !== null,
+            'size_chart' => $chart,
+            'recommendation' => $chart !== null ? $sizeService->recommend($chart, $request->only(SizeRecommendationService::MEASUREMENTS)) : null,
+        ]);
+    }
+
+    public function getCompleteTheLook(Request $request, string $slug): JsonResponse
+    {
+        $product = $this->productRetailService->findBy(filters: ['slug' => $slug]);
+        $lookService = app(CompleteTheLookService::class);
+
+        if ($product === null) {
+            return $this->responseFormatter(config: config('response.product_not_found'));
+        }
+
+        $products = $lookService->isEnabled() ? $lookService->forProduct($product) : collect();
+
+        return $this->responseFormatter(config: config('response.data_fetched'), content: ['data' => ProductResource::collection($products)]);
+    }
+
     public function getRelated(Request $request, string $slug): JsonResponse
     {
         $product = $this->productRetailService->findBy(filters: ['slug' => $slug], relations: ['translations']);

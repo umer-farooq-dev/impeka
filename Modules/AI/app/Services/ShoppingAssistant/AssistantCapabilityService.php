@@ -14,7 +14,9 @@ class AssistantCapabilityService
 
     public const STORE_HELP = 'store_help';
 
-    public const CAPABILITIES = [self::ORDER_TRACKING, self::PRODUCT_VERIFICATION, self::STORE_HELP];
+    public const STYLIST = 'stylist';
+
+    public const CAPABILITIES = [self::ORDER_TRACKING, self::PRODUCT_VERIFICATION, self::STORE_HELP, self::STYLIST];
 
     public function settings(): array
     {

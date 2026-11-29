@@ -564,6 +564,7 @@
                                                         </div>
                                                     @endif
                                                 @endforeach
+                                                <div class="col-12">@include('admin-views.product.partials._storefront-fit-and-look')</div>
                                                 @php($sizeGuideImage = $product->sizeGuideImageFullUrl())
                                                 @if($sizeGuideImage)
                                                     <div class="col-12 mt-3 text-body" id="size-guide">

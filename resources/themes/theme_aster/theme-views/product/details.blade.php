@@ -567,6 +567,7 @@
                                                         </tr>
                                                     @endif
                                                 @endforeach
+                                                <tr><td>@include('admin-views.product.partials._storefront-fit-and-look')</td></tr>
                                                 @php($sizeGuideImage = $product->sizeGuideImageFullUrl())
                                                 @if($sizeGuideImage)
                                                     <tr class="table-light">

@@ -1412,6 +1412,7 @@ class CategoryService extends BaseService
                 'icon_storage_type' => $image !== null ? $this->storageDisk() : null,
                 'size_guide_image' => $sizeGuideImage !== null ? $this->upload(dir: self::IMAGE_DIRECTORY, format: 'webp', image: $sizeGuideImage) : null,
                 'size_guide_image_storage_type' => $sizeGuideImage !== null ? $this->storageDisk() : null,
+                'size_chart' => app(SizeRecommendationService::class)->normalizeChart($data['size_chart'] ?? null),
                 'parent_id' => $parentId,
                 'position' => $position,
                 'priority' => $data['priority'] ?? 0,
@@ -1481,6 +1482,10 @@ class CategoryService extends BaseService
             if ($image !== null) {
                 $columns['icon'] = $this->updateFile(self::IMAGE_DIRECTORY, $category->icon, 'webp', $image);
                 $columns['icon_storage_type'] = $this->storageDisk();
+            }
+
+            if (array_key_exists('size_chart', $data)) {
+                $columns['size_chart'] = app(SizeRecommendationService::class)->normalizeChart($data['size_chart']);
             }
 
             if ($sizeGuideImage !== null) {
