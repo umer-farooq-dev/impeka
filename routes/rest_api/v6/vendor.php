@@ -19,6 +19,7 @@ use App\Http\Controllers\RestAPI\v6\Vendor\OrderEditController;
 use App\Http\Controllers\RestAPI\v6\Vendor\OrderFulfilmentController;
 use App\Http\Controllers\RestAPI\v6\Vendor\PaymentMethodController;
 use App\Http\Controllers\RestAPI\v6\Vendor\PosController;
+use App\Http\Controllers\RestAPI\v6\Vendor\ExchangeRequestController;
 use App\Http\Controllers\RestAPI\v6\Vendor\ProductAuthenticityController;
 use App\Http\Controllers\RestAPI\v6\Vendor\ProductController;
 use App\Http\Controllers\RestAPI\v6\Vendor\ProductInsightController;
@@ -178,6 +179,11 @@ Route::middleware('v6_seller_auth')->prefix('seller')->group(function () {
     Route::controller(NotificationController::class)->prefix('notifications')->group(function () {
         Route::get('/', 'getList');
         Route::put('{id}/seen', 'markSeen');
+    });
+
+    Route::controller(ExchangeRequestController::class)->prefix('exchanges')->group(function () {
+        Route::get('/', 'getList');
+        Route::put('{id}/status', 'updateStatus')->whereNumber('id');
     });
 
     Route::controller(ProductAuthenticityController::class)->prefix('product-serials')->group(function () {

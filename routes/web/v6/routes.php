@@ -51,6 +51,7 @@ use App\Http\Controllers\Web\v6\Shop\FollowerController;
 use App\Http\Controllers\Web\v6\ShopController;
 use App\Http\Controllers\Web\v6\SupportTicketController;
 use App\Http\Controllers\Web\v6\AuthenticityController;
+use App\Http\Controllers\Web\v6\ExchangeController;
 use App\Http\Controllers\Web\v6\TrackOrderController;
 use App\Http\Controllers\Web\v6\VendorController;
 use App\Http\Controllers\Web\v6\WalletController;
@@ -288,6 +289,8 @@ Route::middleware(['maintenance_mode', 'guestCheck'])->controller(CustomerOrderA
     Route::get('customer/orders/invoice/{id}', 'invoice')->name('generate-invoice');
     Route::post('customer/orders/cancel/{id}', 'cancel')->name('order-cancel');
 });
+
+Route::middleware(['maintenance_mode', 'guestCheck', 'customer'])->post('customer/orders/exchange-store', [ExchangeController::class, 'store'])->name('exchange-store');
 
 Route::middleware(['maintenance_mode', 'guestCheck'])->controller(RefundController::class)->group(function () {
     Route::get('customer/orders/refund-request/{id}', 'create')->name('refund-request');

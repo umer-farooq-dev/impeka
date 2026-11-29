@@ -13,6 +13,7 @@
                         <div class="card-body p-lg-4">
                             @include('theme-views.users-profile.account-order-details._order-details-head',['order'=>$order])
                             @include('theme-views.layouts.partials.modal._refund-request-list-modal')
+                            @include('theme-views.partials._exchange-request-section', ['order' => $order])
                             <div class="mt-4 card">
                                 <div class="card-body">
                                     @php($showVerificationCode = $order->order_type == 'default_type' && getWebConfig(name: 'order_verification') && $order['order_status'] != 'delivered')
