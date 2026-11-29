@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Setting\Business\OrderUpdateRequest;
 use App\Services\New\BusinessSettingService;
+use App\Services\New\CartReminderService;
 use App\Services\New\ExchangeRequestService;
 use App\Traits\BusinessModuleScopeTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -59,6 +60,7 @@ class OrderSettingsController extends BaseController
             'guestCheckout' => (bool) $settings->get(BusinessSettingService::GUEST_CHECKOUT),
             'orderFulfillmentStages' => (bool) $settings->get(BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS),
             'exchangeSettings' => app(ExchangeRequestService::class)->settings(),
+            'cartReminderSettings' => app(CartReminderService::class)->settings(),
             'giftSetup' => array_merge(['status' => 0, 'message_status' => 0], (array) (getWebConfig(name: BusinessSettingService::GIFT_PACKAGING_SETUP) ?: [])),
         ];
     }
@@ -72,6 +74,13 @@ class OrderSettingsController extends BaseController
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_VERIFICATION], data: ['value' => $data[BusinessSettingService::ORDER_VERIFICATION] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GUEST_CHECKOUT], data: ['value' => $data[BusinessSettingService::GUEST_CHECKOUT] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS], data: ['value' => $data[BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS] ?? 0]);
+            $cartReminderDefaults = CartReminderService::DEFAULT_SETTINGS;
+            $this->businessSettingService->updateOrInsert(params: ['type' => CartReminderService::SETTING_KEY], data: ['value' => json_encode([
+                'status' => (int) ($data['cart_reminder_status'] ?? 0),
+                'delay_hours' => (int) ($data['cart_reminder_delay_hours'] ?? $cartReminderDefaults['delay_hours']),
+                'subject' => filled($data['cart_reminder_subject'] ?? null) ? $data['cart_reminder_subject'] : $cartReminderDefaults['subject'],
+                'message' => filled($data['cart_reminder_message'] ?? null) ? $data['cart_reminder_message'] : $cartReminderDefaults['message'],
+            ])]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GIFT_PACKAGING_SETUP], data: ['value' => json_encode([
                 'status' => (int) ($data['gift_packaging_status'] ?? 0),
                 'message_status' => (int) ($data['gift_message_status'] ?? 0),

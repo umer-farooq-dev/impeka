@@ -565,6 +565,11 @@ class AppServiceProvider extends ServiceProvider
                 ->withoutOverlapping(expiresAt: 30)
                 ->onOneServer();
 
+            $schedule->command('carts:send-reminders')
+                ->hourly()
+                ->withoutOverlapping(expiresAt: 30)
+                ->onOneServer();
+
             $schedule->command('model:prune', ['--model' => [AdminActivityLog::class]])
                 ->daily()
                 ->withoutOverlapping(expiresAt: 30)
