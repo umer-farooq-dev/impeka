@@ -44,6 +44,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View as PdfView;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -499,6 +500,10 @@ class OrderController extends BaseController
         $courierPartnerAssigned = deliveryPartnerAssigned(order: $order);
 
         return view('vendor-views.order.order-details', [
+            'fulfillmentStagesEnabled' => $physicalProduct && $this->orderStatusHistoryService->fulfillmentStagesEnabled(),
+            'currentFulfillmentStage' => $this->orderStatusHistoryService->getCurrentFulfillmentStage(orderId: $order['id']),
+            'fulfillmentStages' => OrderStatusHistoryService::FULFILLMENT_STAGES,
+            'fulfillmentStageOrderStatuses' => OrderStatusHistoryService::FULFILLMENT_STAGE_ORDER_STATUSES,
             ...compact(
                 'order', 'deliveryMen', 'totalDelivered', 'physicalProduct', 'isOrderOnlyDigital',
                 'countryRestrictStatus', 'zipRestrictStatus', 'countries', 'zipCodes', 'orderCount',
@@ -597,6 +602,27 @@ class OrderController extends BaseController
         ToastMagic::success(translate('Switched to COD successfully'));
 
         return redirect()->back();
+    }
+
+    public function updateFulfillmentStage(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+            'stage' => ['required', Rule::in(OrderStatusHistoryService::FULFILLMENT_STAGES)],
+        ]);
+
+        $order = $this->orderService->findBy(params: ['id' => $request['id'], 'seller_is' => OrderService::SELLER_IS_SELLER, 'seller_id' => auth('seller')->id()]);
+
+        if ($order === null || ! $this->orderStatusHistoryService->fulfillmentStagesEnabled() || ! in_array($order['order_status'], OrderStatusHistoryService::FULFILLMENT_STAGE_ORDER_STATUSES, true)) {
+            ToastMagic::error(translate('Fulfillment stage can be updated only while the order is in packaging'));
+
+            return back();
+        }
+
+        $this->orderStatusHistoryService->setFulfillmentStage(orderId: $order['id'], stage: $request['stage'], userId: auth('seller')->id(), userType: 'seller');
+        ToastMagic::success(translate(':item updated successfully', ['item' => translate('Fulfillment stage')]));
+
+        return back();
     }
 
     public function updateStatus(StatusUpdateRequest $request): JsonResponse

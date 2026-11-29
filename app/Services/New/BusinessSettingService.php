@@ -106,6 +106,8 @@ class BusinessSettingService extends BaseService
 
     public const ORDER_VERIFICATION = 'order_verification';
 
+    public const ORDER_FULFILLMENT_STAGES_STATUS = 'order_fulfillment_stages_status';
+
     public const BILLING_INPUT_BY_CUSTOMER = 'billing_input_by_customer';
 
     public const GUEST_CHECKOUT = 'guest_checkout';
