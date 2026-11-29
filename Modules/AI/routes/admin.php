@@ -3,12 +3,21 @@
 use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Modules\AI\app\Http\Controllers\Admin\Blog\BlogController;
+use Modules\AI\app\Http\Controllers\Admin\InsightController;
 use Modules\AI\app\Http\Controllers\Admin\ProductController;
 use Modules\AI\app\Http\Controllers\Admin\SettingController;
 use Modules\AI\app\Http\Controllers\Admin\WholesaleProductController;
 use Modules\AI\app\Http\Controllers\Shared\AuctionProductController;
 
-Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', 'actch:admin_panel']], function () {
+Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', 'actch:admin_panel', 'admin.activity']], function () {
+    Route::group(['prefix' => 'ai-insights', 'as' => 'ai-insights.', 'middleware' => ['module:retail.dashboard']], function () {
+        Route::controller(InsightController::class)->group(function () {
+            Route::get('', 'index')->name('index');
+            Route::post('summary', 'writeSummary')->name('summary')->middleware('throttle:10,1');
+            Route::post('marketing', 'draftMarketing')->name('marketing')->middleware('throttle:10,1');
+        });
+    });
+
     Route::group(['prefix' => 'retail/product', 'as' => 'retail.product.', 'middleware' => ['module:retail.catalog']], function () {
         Route::post('title-auto-fill', [ProductController::class, 'titleAutoFill'])->name('title-auto-fill');
         Route::post('description-auto-fill', [ProductController::class, 'descriptionAutoFill'])->name('description-auto-fill');

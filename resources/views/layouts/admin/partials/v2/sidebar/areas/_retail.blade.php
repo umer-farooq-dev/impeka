@@ -14,6 +14,10 @@
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Dashboard') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="dashboard" aria-label="Pin"></button></div>
                 </a>
+                <a class="v2-nav-item {{ Request::is('admin/ai-insights*') ? 'v2-is-active' : '' }}" data-item="ai-insights" href="{{ route('admin.ai-insights.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('AI Insights') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="ai-insights" aria-label="Pin"></button></div>
+                </a>
             @endif
             @if (Helpers::module_permission_check('retail.pos') && businessModuleItemVisible('pos'))
                 <a class="v2-nav-item {{ Request::is('admin/retail/pos*') ? 'v2-is-active' : '' }}" data-item="pos" href="{{ route('admin.retail.pos.index') }}">
