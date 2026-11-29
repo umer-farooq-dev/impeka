@@ -2,6 +2,25 @@
 
 @section('title', translate('Personal Details').' | '.$web_config['company_name'].' '.translate('eCommerce'))
 @section('content')
+<div class="container mt-3">
+@php($membership = auth('customer')->check() ? app(\App\Services\New\VipMembershipService::class)->getMembership((int) auth('customer')->id()) : null)
+@if($membership)
+    <div class="border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div>
+                <div class="fs-12 text-muted">{{ translate('Membership') }}</div>
+                <div class="fw-bold fs-16">{{ $membership['tier']['name'] ?? translate('Member') }}</div>
+            </div>
+            @if($membership['next'])
+                <div class="fs-12 text-end">{{ translate('Spend :amount more in delivered orders to reach :tier', ['amount' => webCurrencyConverter(amount: $membership['remaining']), 'tier' => $membership['next']['name']]) }}</div>
+            @endif
+        </div>
+        @if(!empty($membership['tier']['benefits']))
+            <div class="fs-12 mt-2">{{ $membership['tier']['benefits'] }}</div>
+        @endif
+    </div>
+@endif
+</div>
     <main class="main-content d-flex flex-column gap-3 py-3 mb-5">
         <div class="container">
             <div class="row g-3">
@@ -37,6 +56,13 @@
                                                     <small id="l-name-limit-message" class="text-danger d-none">{{ $nameLimitMessage }}</small>
                                                     <small id="l-name-counter" class="text-muted ms-auto text-nowrap"></small>
                                                 </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label class="text-capitalize" for="date_of_birth">{{ translate('Date of birth') }} <small class="text-muted">({{ translate('Optional') }})</small></label>
+                                                <input type="date" id="date_of_birth" class="form-control" name="date_of_birth" max="{{ now()->subDay()->toDateString() }}"
+                                                       value="{{ $customerDetail['date_of_birth'] ? \Illuminate\Support\Carbon::parse($customerDetail['date_of_birth'])->toDateString() : '' }}">
                                             </div>
                                         </div>
                                         <div class="col-sm-6">

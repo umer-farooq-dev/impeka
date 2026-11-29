@@ -13,6 +13,7 @@ class UpdateApiRequest extends BaseRequest
 
         return [
             'f_name' => ['required', 'string', 'max:'.UpdateRequest::NAME_MAX_LENGTH],
+            'date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
             'l_name' => ['required', 'string', 'max:'.UpdateRequest::NAME_MAX_LENGTH],
             'phone' => [
                 'required',

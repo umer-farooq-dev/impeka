@@ -565,6 +565,11 @@ class AppServiceProvider extends ServiceProvider
                 ->withoutOverlapping(expiresAt: 30)
                 ->onOneServer();
 
+            $schedule->command('customers:send-birthday-offers')
+                ->dailyAt('08:00')
+                ->withoutOverlapping(expiresAt: 30)
+                ->onOneServer();
+
             $schedule->command('carts:send-reminders')
                 ->hourly()
                 ->withoutOverlapping(expiresAt: 30)

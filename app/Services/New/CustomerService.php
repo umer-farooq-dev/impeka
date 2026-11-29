@@ -280,6 +280,7 @@ class CustomerService extends BaseService
             'country' => $data['country'] ?? null,
             'city' => $data['city'] ?? null,
             'zip' => $data['zip'] ?? $data['zip_code'] ?? null,
+            ...(array_key_exists('date_of_birth', $data) ? ['date_of_birth' => $data['date_of_birth'] ?: null] : []),
             'street_address' => $data['street_address'] ?? $data['address'] ?? null,
             'referred_by' => $data['referred_by'] ?? null,
             'password' => isset($data['password']) ? bcrypt($data['password']) : null,
@@ -319,6 +320,7 @@ class CustomerService extends BaseService
                 ? $record->image
                 : $this->updateFile(dir: self::IMAGE_DIRECTORY, oldImage: $record->image, format: 'webp', image: $image),
             'password' => $password === '' ? $record->password : bcrypt($password),
+            ...(array_key_exists('date_of_birth', $data) ? ['date_of_birth' => $data['date_of_birth'] ?: null] : []),
         ]);
 
         return $record->refresh();

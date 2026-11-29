@@ -20,6 +20,8 @@ class User extends Authenticatable implements OAuthenticatable
 
     protected $fillable = [
         'id',
+        'date_of_birth',
+        'birthday_offer_year',
         'name',
         'f_name',
         'l_name',
@@ -96,6 +98,7 @@ class User extends Authenticatable implements OAuthenticatable
         'is_email_verified' => 'boolean',
         'wallet_balance' => 'float',
         'loyalty_point' => 'float',
+        'date_of_birth' => 'date:Y-m-d',
         'login_hit_count' => 'integer',
         'is_temp_blocked' => 'boolean',
         'temp_block_time' => 'datetime',

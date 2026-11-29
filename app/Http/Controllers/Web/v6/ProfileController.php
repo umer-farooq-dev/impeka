@@ -60,7 +60,7 @@ class ProfileController extends Controller
     {
         $this->customerService->updateProfile(
             id: auth('customer')->id(),
-            data: $request->only(['f_name', 'l_name', 'phone', 'email', 'password']),
+            data: $request->only(['f_name', 'l_name', 'phone', 'email', 'password', 'date_of_birth']),
             image: $request->file('image'),
         );
 
