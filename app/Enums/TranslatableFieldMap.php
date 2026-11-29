@@ -11,7 +11,7 @@ class TranslatableFieldMap
     public const KEY_FROM_ROW = 'row-key';
 
     public const MODELS = [
-        'App\Models\Product' => ['label' => 'Products', 'table' => 'products', 'store' => self::STORE_TRANSLATIONS, 'fields' => ['name' => ['name'], 'details' => ['description', 'details']]],
+        'App\Models\Product' => ['label' => 'Products', 'table' => 'products', 'store' => self::STORE_TRANSLATIONS, 'fields' => ['name' => ['name'], 'details' => ['description', 'details'], 'material' => ['material'], 'care_instructions' => ['care_instructions'], 'fit_notes' => ['fit_notes']]],
         'App\Models\Category' => ['label' => 'Categories', 'table' => 'categories', 'store' => self::STORE_TRANSLATIONS, 'fields' => ['name' => ['name']], 'unique' => ['business_module', 'position', 'parent_id']],
         'App\Models\Brand' => ['label' => 'Brands', 'table' => 'brands', 'store' => self::STORE_TRANSLATIONS, 'fields' => ['name' => ['name']], 'unique' => ['business_module']],
         'App\Models\Attribute' => ['label' => 'Attributes', 'table' => 'attributes', 'store' => self::STORE_TRANSLATIONS, 'fields' => ['name' => ['name']], 'unique' => ['business_module']],

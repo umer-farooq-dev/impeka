@@ -538,6 +538,18 @@
                                                         </div>
                                                     </td>
                                                 </tr>
+                                                @foreach(['material' => translate('Material'), 'care_instructions' => translate('Care Instructions'), 'fit_notes' => translate('Fit Notes')] as $extraField => $extraLabel)
+                                                    @if(isProductExtraDetailEnabled(field: $extraField) && filled($product->{$extraField}))
+                                                        <tr class="table-light">
+                                                            <th class="border-0 text-capitalize">
+                                                                <h3 class="fs-14">{{ $extraLabel }}</h3>
+                                                            </th>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>{!! nl2br(e($product->{$extraField})) !!}</td>
+                                                        </tr>
+                                                    @endif
+                                                @endforeach
                                                 </tbody>
                                             </table>
                                         </div>

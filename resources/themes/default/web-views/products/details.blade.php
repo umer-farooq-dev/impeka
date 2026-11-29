@@ -539,6 +539,14 @@
                                                         {!! $product['details'] !!}
                                                     </div>
                                                 @endif
+                                                @foreach(['material' => translate('Material'), 'care_instructions' => translate('Care Instructions'), 'fit_notes' => translate('Fit Notes')] as $extraField => $extraLabel)
+                                                    @if(isProductExtraDetailEnabled(field: $extraField) && filled($product->{$extraField}))
+                                                        <div class="col-12 mt-3 text-body">
+                                                            <div class="fw-bold fs-14 text-capitalize mb-1">{{ $extraLabel }}</div>
+                                                            <div>{!! nl2br(e($product->{$extraField})) !!}</div>
+                                                        </div>
+                                                    @endif
+                                                @endforeach
                                             </div>
                                             @if (!$product['details'] && ($product->video_url == null || !(str_contains($product->video_url, "youtube.com/embed/"))))
                                                 <div>

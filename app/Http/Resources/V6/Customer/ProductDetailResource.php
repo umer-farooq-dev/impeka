@@ -11,6 +11,9 @@ class ProductDetailResource extends ProductResource
         return [
             ...parent::toArray($request),
             'details' => $this->details,
+            'material' => isProductExtraDetailEnabled(field: 'material') ? $this->material : null,
+            'care_instructions' => isProductExtraDetailEnabled(field: 'care_instructions') ? $this->care_instructions : null,
+            'fit_notes' => isProductExtraDetailEnabled(field: 'fit_notes') ? $this->fit_notes : null,
             'colors_formatted' => $this->whenHas('colors_formatted'),
             'average_review' => $this->whenHas('average_review'),
             'digital_product_authors_names' => $this->whenHas('digital_product_authors_names'),

@@ -326,6 +326,10 @@ class BusinessSettingsController extends BaseController
         $this->businessSettingService->updateOrInsert(params: ['type' => 'product_recommendation_setup'], data: ['value' => json_encode([
             'status' => $request->boolean('product_recommendation_status') ? 1 : 0,
         ])]);
+        $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::PRODUCT_EXTRA_DETAILS_SETUP], data: ['value' => json_encode(array_combine(
+            BusinessSettingService::PRODUCT_EXTRA_DETAIL_FIELDS,
+            array_map(fn (string $field): int => $request->boolean('product_'.$field.'_status') ? 1 : 0, BusinessSettingService::PRODUCT_EXTRA_DETAIL_FIELDS),
+        ))]);
 
         ToastMagic::success(translate('Updated successfully'));
 
