@@ -31,6 +31,7 @@ use App\Http\Controllers\RestAPI\v6\Customer\OrderController;
 use App\Http\Controllers\RestAPI\v6\Customer\OrderPaymentController;
 use App\Http\Controllers\RestAPI\v6\Customer\OrderPlacementController;
 use App\Http\Controllers\RestAPI\v6\Customer\OrderTrackingController;
+use App\Http\Controllers\RestAPI\v6\Customer\AuthenticityController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductRecommendationController;
 use App\Http\Controllers\RestAPI\v6\Customer\ProductReviewController;
@@ -343,6 +344,11 @@ Route::prefix('shops/{slug}/products')->controller(ShopProductController::class)
     Route::get('best-selling', 'getBestSelling');
     Route::get('featured', 'getFeatured');
     Route::get('recommended', 'getRecommended');
+});
+
+Route::prefix('authenticity')->controller(AuthenticityController::class)->group(function () {
+    Route::get('config', 'getConfig');
+    Route::post('verify', 'verify')->middleware('throttle:20,1');
 });
 
 Route::prefix('products')->controller(ProductController::class)->group(function () {

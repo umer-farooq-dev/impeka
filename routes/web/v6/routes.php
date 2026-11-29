@@ -50,6 +50,7 @@ use App\Http\Controllers\Web\v6\ReviewListController;
 use App\Http\Controllers\Web\v6\Shop\FollowerController;
 use App\Http\Controllers\Web\v6\ShopController;
 use App\Http\Controllers\Web\v6\SupportTicketController;
+use App\Http\Controllers\Web\v6\AuthenticityController;
 use App\Http\Controllers\Web\v6\TrackOrderController;
 use App\Http\Controllers\Web\v6\VendorController;
 use App\Http\Controllers\Web\v6\WalletController;
@@ -233,6 +234,16 @@ Route::middleware(['maintenance_mode', 'guestCheck', 'customer'])->prefix('custo
     Route::get('{id}', 'show')->name('index')->whereNumber('id');
     Route::post('{id}', 'reply')->name('comment')->whereNumber('id');
 });
+
+Route::middleware(['maintenance_mode', 'guestCheck'])
+    ->prefix('authenticity')
+    ->as('authenticity.')
+    ->controller(AuthenticityController::class)
+    ->group(function () {
+        Route::get('', 'index')->name('index');
+        Route::post('verify', 'verify')->name('verify')->middleware('throttle:20,1');
+        Route::get('{token}', 'token')->name('token')->where('token', '[A-Za-z0-9]{20,64}');
+    });
 
 Route::middleware(['maintenance_mode', 'guestCheck'])
     ->prefix('customer/track-order')

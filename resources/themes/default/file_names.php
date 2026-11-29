@@ -33,6 +33,7 @@ return [
     'refer_earn' => 'web-views.users-profile.refer-earn',
     'user_coupons' => 'web-views.users-profile.coupons',
     'tracking-page' => 'web-views.order.tracking-page',
+    'authenticity' => 'web-views.authenticity',
     'track_order' => 'web-views.order.tracking',
     'account_compare_list' => '',
     'account_wishlist_partials' => 'web-views.partials._wish-list-data',
