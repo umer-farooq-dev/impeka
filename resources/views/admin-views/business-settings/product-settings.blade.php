@@ -236,6 +236,17 @@
                                         </div>
                                     </div>
                                 </div>
+                                @foreach(['size_recommendation_status' => [translate('Size Recommendation'), translate('Customers enter body measurements on the product page and get a suggested size from the category size chart')], 'complete_the_look_status' => [translate('Complete the Look'), translate('Show matching items from other categories on the product page, in the app and to the AI stylist')]] as $settingKey => $settingText)
+                                    <div class="col-xl-4 col-md-6">
+                                        <div class="form-check d-flex gap-10">
+                                            <input class="form-check-input checkbox--input checkbox--input-lg" type="checkbox" name="{{ $settingKey }}" id="{{ $settingKey }}" value="1" {{ getWebConfig(name: $settingKey) ? 'checked' : '' }}>
+                                            <div class="flex-grow-1">
+                                                <label for="{{ $settingKey }}" class="form-label text-dark fw-semibold mb-1 user-select-none">{{ $settingText[0] }}</label>
+                                                <p class="fs-12 mb-0">{{ $settingText[1] }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     </div>

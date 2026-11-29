@@ -365,6 +365,8 @@ Route::prefix('products')->controller(ProductController::class)->group(function 
     Route::get('shipping-methods', 'getShippingMethods');
     Route::get('{slug}/share-link', 'getShareLink');
     Route::get('{slug}/related', 'getRelated');
+    Route::get('{slug}/size-recommendation', 'getSizeRecommendation');
+    Route::get('{slug}/complete-the-look', 'getCompleteTheLook');
     Route::get('{slug}/counts', 'getCounts');
     Route::get('{slug}', 'find');
 });

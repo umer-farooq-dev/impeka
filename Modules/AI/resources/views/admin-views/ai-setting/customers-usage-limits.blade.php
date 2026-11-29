@@ -85,6 +85,7 @@
                 @php($capabilityLabels = [
                     'order_tracking' => ['title' => translate('Order Tracking'), 'hint' => translate('Tells customers the real status of their order. Guests must give the order ID and phone number.')],
                     'product_verification' => ['title' => translate('Product Verification'), 'hint' => translate('Checks a serial number and security code with the authenticity system.')],
+                    'stylist' => ['title' => translate('Virtual Stylist'), 'hint' => translate('Suggests items from other categories that complete the look. Needs Complete the Look on in Product Settings.')],
                     'store_help' => ['title' => translate('Customer Service'), 'hint' => translate('Answers from your policy pages and FAQ, and shares support ticket, WhatsApp, phone and email for human help.')],
                 ])
                 <div class="row g-3">

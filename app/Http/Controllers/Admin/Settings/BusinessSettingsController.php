@@ -10,10 +10,12 @@ use App\Http\Requests\Admin\Setting\ThirdParty\AnalyticsUpdateRequest;
 use App\Http\Requests\Admin\Setting\Website\DeepLinkUpdateRequest;
 use App\Services\New\AnalyticScriptService;
 use App\Services\New\BusinessSettingService;
+use App\Services\New\CompleteTheLookService;
 use App\Services\New\CurrencyService;
 use App\Services\New\LimitedEditionService;
 use App\Services\New\OfflinePaymentMethodService;
 use App\Services\New\SettingService;
+use App\Services\New\SizeRecommendationService;
 use App\Traits\BusinessModuleScopeTrait;
 use App\Traits\SettingsTrait;
 use Carbon\Carbon;
@@ -333,6 +335,8 @@ class BusinessSettingsController extends BaseController
         ))]);
         $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::PRODUCT_SIZE_GUIDE_STATUS], data: ['value' => $request->boolean('product_size_guide_status') ? 1 : 0]);
         $this->businessSettingService->updateOrInsert(params: ['type' => LimitedEditionService::SETTING_KEY], data: ['value' => $request->boolean('limited_edition_status') ? 1 : 0]);
+        $this->businessSettingService->updateOrInsert(params: ['type' => SizeRecommendationService::SETTING_KEY], data: ['value' => $request->boolean('size_recommendation_status') ? 1 : 0]);
+        $this->businessSettingService->updateOrInsert(params: ['type' => CompleteTheLookService::SETTING_KEY], data: ['value' => $request->boolean('complete_the_look_status') ? 1 : 0]);
 
         ToastMagic::success(translate('Updated successfully'));
 

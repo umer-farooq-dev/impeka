@@ -279,6 +279,7 @@
                             </p>
                         </div>
                     @endif
+                    @include('admin-views.category.partials._size-chart', ['sizeChart' => null])
                     @if(getWebConfig(name: 'product_size_guide_status'))
                         <div class="d-flex flex-column gap-20 mt-4">
                             <div class="text-center">

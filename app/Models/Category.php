@@ -37,6 +37,7 @@ class Category extends Model
         'icon_storage_type',
         'size_guide_image',
         'size_guide_image_storage_type',
+        'size_chart',
         'parent_id',
         'position',
         'business_module',
@@ -46,6 +47,7 @@ class Category extends Model
     ];
 
     protected $casts = [
+        'size_chart' => 'array',
         'name' => 'string',
         'slug' => 'string',
         'icon' => 'string',
