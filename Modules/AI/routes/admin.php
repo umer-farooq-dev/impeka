@@ -62,6 +62,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('vendors-usage-limits/update', 'updateVendorUsagesLimit')->name('vendors-usage-limits-update');
                 Route::get('customers-usage-limits', 'getCustomerUsagesLimitView')->name('customers-usage-limits');
                 Route::post('customers-usage-limits/update', 'updateCustomerUsagesLimit')->name('customers-usage-limits-update');
+                Route::post('assistant-capabilities/update', 'updateAssistantCapabilities')->name('assistant-capabilities-update');
             });
         });
     });
