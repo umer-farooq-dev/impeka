@@ -491,6 +491,19 @@
                                         <textarea class="form-control w-100" rows="5" id="order_note"
                                                   name="order_note">{{ session('order_note')}}</textarea>
                                     </div>
+                                    @php($giftSetup = getWebConfig(name: 'gift_packaging_setup'))
+                                    @if(is_array($giftSetup) && !empty($giftSetup['status']))
+                                        <div class="col-12 mt-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="is_gift" name="is_gift" value="1" {{ session('is_gift') ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="is_gift">{{ translate('This order is a gift') }} ({{ translate('Gift packaging') }})</label>
+                                            </div>
+                                            @if(!empty($giftSetup['message_status']))
+                                                <textarea class="form-control w-100 mt-2" rows="3" id="gift_message" name="gift_message" maxlength="300"
+                                                          placeholder="{{ translate('Gift message to print on the card (optional)') }}">{{ session('gift_message') }}</textarea>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </form>

@@ -1228,9 +1228,26 @@ class OrderService extends BaseService
             'created_at' => now(),
             'updated_at' => now(),
             'order_note' => $orderData['order_note'] ?? null,
+            ...$this->giftColumns(orderData: $orderData),
         ];
 
         return ['id' => $this->insertOrderRow(columns: $columns), ...$columns];
+    }
+
+    /** @return array{is_gift: int, gift_message: ?string} */
+    private function giftColumns(array $orderData): array
+    {
+        $setup = getWebConfig(name: BusinessSettingService::GIFT_PACKAGING_SETUP);
+        $isGift = is_array($setup) && ! empty($setup['status'])
+            && filter_var($orderData['is_gift'] ?? request('is_gift') ?? session('is_gift') ?? false, FILTER_VALIDATE_BOOLEAN);
+        $message = $isGift && ! empty($setup['message_status'])
+            ? trim(strip_tags((string) ($orderData['gift_message'] ?? request('gift_message') ?? session('gift_message') ?? '')))
+            : '';
+
+        return [
+            'is_gift' => $isGift ? 1 : 0,
+            'gift_message' => $message !== '' ? mb_substr($message, 0, BusinessSettingService::GIFT_MESSAGE_MAX_LENGTH) : null,
+        ];
     }
 
     private function insertOrderRow(array $columns): int

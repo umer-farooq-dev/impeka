@@ -61,6 +61,14 @@
                                             @endforeach
                                         @endif
                                     </div>
+                                    @if($order['is_gift'])
+                                        <div class="bg-section fs-12 px-12 py-10 p-3 text-dark rounded">
+                                            <span class="fw-bold">{{ translate('Gift order') }}:</span> {{ translate('Pack with gift packaging') }}
+                                            @if($order['gift_message'])
+                                                <div class="mt-1">{{ translate('Gift message') }}: {{ $order['gift_message'] }}</div>
+                                            @endif
+                                        </div>
+                                    @endif
                                     @if (!is_null($order['order_note']) && !empty($order['order_note']))
                                         <div
                                             class="bg-section fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">

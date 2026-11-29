@@ -17,6 +17,8 @@ class OrderUpdateRequest extends BaseRequest
             BusinessSettingService::GUEST_CHECKOUT => ['nullable', 'boolean'],
             BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS => ['nullable', 'boolean'],
             'product_exchange_status' => ['nullable', 'boolean'],
+            'gift_packaging_status' => ['nullable', 'boolean'],
+            'gift_message_status' => ['nullable', 'boolean'],
             'product_exchange_day_limit' => ['nullable', 'integer', 'min:1', 'max:365'],
             BusinessSettingService::FREE_DELIVERY_STATUS => ['nullable', 'boolean'],
             BusinessSettingService::FREE_DELIVERY_RESPONSIBILITY => ['nullable', Rule::in([

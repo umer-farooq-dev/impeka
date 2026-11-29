@@ -59,6 +59,7 @@ class OrderSettingsController extends BaseController
             'guestCheckout' => (bool) $settings->get(BusinessSettingService::GUEST_CHECKOUT),
             'orderFulfillmentStages' => (bool) $settings->get(BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS),
             'exchangeSettings' => app(ExchangeRequestService::class)->settings(),
+            'giftSetup' => array_merge(['status' => 0, 'message_status' => 0], (array) (getWebConfig(name: BusinessSettingService::GIFT_PACKAGING_SETUP) ?: [])),
         ];
     }
 
@@ -71,6 +72,10 @@ class OrderSettingsController extends BaseController
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_VERIFICATION], data: ['value' => $data[BusinessSettingService::ORDER_VERIFICATION] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GUEST_CHECKOUT], data: ['value' => $data[BusinessSettingService::GUEST_CHECKOUT] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS], data: ['value' => $data[BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS] ?? 0]);
+            $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GIFT_PACKAGING_SETUP], data: ['value' => json_encode([
+                'status' => (int) ($data['gift_packaging_status'] ?? 0),
+                'message_status' => (int) ($data['gift_message_status'] ?? 0),
+            ])]);
             $this->businessSettingService->updateOrInsert(params: ['type' => ExchangeRequestService::SETTING_KEY], data: ['value' => json_encode([
                 'status' => (int) ($data['product_exchange_status'] ?? 0),
                 'day_limit' => (int) ($data['product_exchange_day_limit'] ?? ExchangeRequestService::DEFAULT_SETTINGS['day_limit']),

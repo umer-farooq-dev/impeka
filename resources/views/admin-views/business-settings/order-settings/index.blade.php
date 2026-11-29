@@ -32,6 +32,24 @@
                                 <div class="border rounded p-3 h-100 bg-white d-flex flex-column gap-3">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <span>
+                                            <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Gift Packaging') }}</h5>
+                                            <p class="mb-0 fs-12">{{ translate('Customers can mark an order as a gift on the cart page. Shown on the order for packing.') }}</p>
+                                        </span>
+                                        <label class="switcher" for="gift-packaging-status">
+                                            <input class="switcher_input" type="checkbox" value="1" name="gift_packaging_status" id="gift-packaging-status" {{ $giftSetup['status'] ? 'checked' : '' }}>
+                                            <span class="switcher_control"></span>
+                                        </label>
+                                    </div>
+                                    <div class="form-check d-flex gap-2">
+                                        <input class="form-check-input" type="checkbox" value="1" name="gift_message_status" id="gift-message-status" {{ $giftSetup['message_status'] ? 'checked' : '' }}>
+                                        <label class="form-check-label fs-12" for="gift-message-status">{{ translate('Allow a gift message') }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-6 col-md-6">
+                                <div class="border rounded p-3 h-100 bg-white d-flex flex-column gap-3">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span>
                                             <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Product Exchange') }}</h5>
                                             <p class="mb-0 fs-12">{{ translate('Customers can ask to exchange a delivered item for another size or colour. No money is refunded.') }}</p>
                                         </span>

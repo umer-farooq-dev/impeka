@@ -57,6 +57,8 @@ class OrderResource extends JsonResource
             'deliveryman_charge' => $this->deliveryman_charge,
             'expected_delivery_date' => $this->expected_delivery_date,
             'order_note' => $this->order_note,
+            'is_gift' => (bool) $this->is_gift,
+            'gift_message' => $this->gift_message,
             'billing_address' => $this->getAttribute('billing_address'),
             'billing_address_data' => $this->billing_address_data,
             'order_type' => $this->order_type,
