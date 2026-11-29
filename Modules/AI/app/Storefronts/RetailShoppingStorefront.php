@@ -7,6 +7,7 @@ use App\Services\New\ProductRetailService;
 use Laravel\Ai\Contracts\Tool;
 use Modules\AI\app\Contracts\ShoppingStorefrontInterface;
 use Modules\AI\app\PromptTemplates\ShoppingSystemTemplate;
+use Modules\AI\app\Services\ShoppingAssistant\AssistantCapabilityService;
 use Modules\AI\app\Tools\AddToCartTool;
 use Modules\AI\app\Tools\CheckoutTool;
 use Modules\AI\app\Tools\GetSimilarProductsTool;
@@ -16,7 +17,10 @@ use Modules\AI\app\Tools\RecallShownProductsTool;
 use Modules\AI\app\Tools\SafeTool;
 use Modules\AI\app\Tools\SearchOffersTool;
 use Modules\AI\app\Tools\SearchProductsTool;
+use Modules\AI\app\Tools\StoreHelpTool;
+use Modules\AI\app\Tools\TrackOrderTool;
 use Modules\AI\app\Tools\UpdateCartQuantityTool;
+use Modules\AI\app\Tools\VerifyProductTool;
 
 class RetailShoppingStorefront implements ShoppingStorefrontInterface
 {
@@ -35,6 +39,10 @@ GUIDANCE;
         private readonly ListVendorsTool $listVendorsTool,
         private readonly ListBrandsTool $listBrandsTool,
         private readonly ProductRetailService $productService,
+        private readonly TrackOrderTool $trackOrderTool,
+        private readonly VerifyProductTool $verifyProductTool,
+        private readonly StoreHelpTool $storeHelpTool,
+        private readonly AssistantCapabilityService $capabilityService,
     ) {}
 
     public function businessModule(): string
@@ -54,12 +62,37 @@ GUIDANCE;
             $this->searchOffersTool,
             $this->listVendorsTool,
             $this->listBrandsTool,
+            ...$this->supportTools(),
         ]);
+    }
+
+    /** @return array<int, Tool> support tools the admin has switched on */
+    private function supportTools(): array
+    {
+        return array_values(array_filter([
+            $this->capabilityService->isEnabled(AssistantCapabilityService::ORDER_TRACKING) ? $this->trackOrderTool : null,
+            $this->capabilityService->isEnabled(AssistantCapabilityService::PRODUCT_VERIFICATION) ? $this->verifyProductTool : null,
+            $this->capabilityService->isEnabled(AssistantCapabilityService::STORE_HELP) ? $this->storeHelpTool : null,
+        ]));
+    }
+
+    private function supportGuidance(): string
+    {
+        $lines = array_filter([
+            $this->capabilityService->isEnabled(AssistantCapabilityService::ORDER_TRACKING)
+                ? '- track_order: customer asks where their order is, its status, or when it arrives. Signed-in customers need no details; guests must give the order ID and the phone number used on the order. Report the steps and dates exactly as returned.' : null,
+            $this->capabilityService->isEnabled(AssistantCapabilityService::PRODUCT_VERIFICATION)
+                ? '- verify_product: customer wants to check if a product is genuine or original. Ask for the serial number (and security code when required) from the authenticity card, then report the result exactly; never call a product fake yourself.' : null,
+            $this->capabilityService->isEnabled(AssistantCapabilityService::STORE_HELP)
+                ? '- get_store_help: any question about returns, refunds, exchanges, cancellation, shipping, delivery, payment, privacy or terms, and whenever the customer is unhappy, has a complaint or asks for a person. Answer only from the returned policy or FAQ text and share the human support options it returns (support ticket, WhatsApp, phone, email).' : null,
+        ]);
+
+        return $lines === [] ? '' : "SUPPORT TOOLS (use these instead of guessing):\n".implode("\n", $lines)."\n";
     }
 
     public function systemPrompt(string $language): string
     {
-        return (new ShoppingSystemTemplate(offersGuidance: self::OFFERS_GUIDANCE))->build(language: $language);
+        return (new ShoppingSystemTemplate(offersGuidance: self::OFFERS_GUIDANCE, supportGuidance: $this->supportGuidance()))->build(language: $language);
     }
 
     public function getActiveProductIds(array $productIds): array

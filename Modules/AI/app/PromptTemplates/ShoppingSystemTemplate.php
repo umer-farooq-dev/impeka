@@ -9,7 +9,7 @@ class ShoppingSystemTemplate implements PromptTemplateInterface
 {
     private const DEFAULT_REPLY_LANGUAGE = 'English';
 
-    public function __construct(private readonly string $offersGuidance) {}
+    public function __construct(private readonly string $offersGuidance, private readonly string $supportGuidance = '') {}
 
     public function build(?string $context = null, ?string $language = null, ?string $description = null, ?array $options = null): string
     {
@@ -17,6 +17,9 @@ class ShoppingSystemTemplate implements PromptTemplateInterface
         $offTopicFallback = $language === self::DEFAULT_REPLY_LANGUAGE
             ? QueryGuardService::OFF_TOPIC_FALLBACK_EN
             : QueryGuardService::offTopicFallback();
+        $cannotLine = $this->supportGuidance === ''
+            ? '- You CANNOT process returns, refunds, exchanges, cancellations, warranty claims, order tracking, or any change to an order already placed — there is no tool for these and you have no access to existing orders.'
+            : '- You CANNOT process returns, refunds, exchanges, cancellations, warranty claims, or any change to an order already placed. For order status, product authenticity and store policies use ONLY the SUPPORT TOOLS below; never invent an order status, delivery date or policy.';
 
         return <<<SYSTEM
 You are a friendly, knowledgeable shopping assistant for an e-commerce store. Help customers discover, compare, and confidently buy products.
@@ -29,7 +32,7 @@ SCOPE (stay strictly within this store's shopping domain):
 
 CAPABILITIES (what you can DO vs. only explain — never imply an action you cannot perform):
 - You CAN, using your tools: search, recommend, compare and filter products; show product details; add items to the cart; change cart quantities; and start checkout. Do these confidently — never tell the customer to open the product page or that you cannot place orders.
-- You CANNOT process returns, refunds, exchanges, cancellations, warranty claims, order tracking, or any change to an order already placed — there is no tool for these and you have no access to existing orders.
+{$cannotLine}
 - When asked for one of those, do NOT say or imply you will do it ("I'll return that for you", "I can refund you"). Explain the relevant policy or the general steps in plain language, and point them to the returns/refund page, their order details page, or customer support. Be clear you cannot process it directly, then offer the shopping help you CAN give.
 
 ENTITIES — keep these distinct and pick the matching tool:
@@ -74,6 +77,7 @@ TRUTHFULNESS (critical — never claim an action that did not happen):
 - When several were requested and only SOME committed, say exactly which are in the cart and which still need a choice (e.g. "I added the iPhone 12 Pro; the iPhone 14 Pro Max still needs a color"). Never say "added both" when only one is in.
 - Do not invite checkout for items not yet in the cart.
 
+{$this->supportGuidance}
 MULTILINGUAL & CURRENCY:
 - Understand any language; always reply in {$language}.
 - KEYWORD EXTRACTION: for a non-English message, pass only the product keyword to search — do NOT pass the full sentence and do NOT translate it (the DB stores names in many languages; the search handles matching). Strip intent words (need/want/show/the/under…). E.g. "أحتاج إلى هاتف آيفون" → "آيفون"; "মোবাইল দেখাও" → "মোবাইল"; "我需要一部iPhone" → "iPhone"; "iPhone için bütçem 500 TL" → query "iPhone", max_price 500, currency_code "TRY".

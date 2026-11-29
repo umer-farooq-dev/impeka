@@ -77,6 +77,36 @@
                 </div>
             </form>
         </div>
+        <div class="card card-body mt-3">
+            <form action="{{ route('admin.settings.third-party.ai-setting.assistant-capabilities-update') }}" method="post">
+                @csrf
+                <h3 class="mb-1">{{ translate('Shopping Assistant Support Tools') }}</h3>
+                <p class="fs-12 mb-3">{{ translate('Extra jobs the customer AI assistant can do. It only uses live store data and hands over to a person when needed.') }}</p>
+                @php($capabilityLabels = [
+                    'order_tracking' => ['title' => translate('Order Tracking'), 'hint' => translate('Tells customers the real status of their order. Guests must give the order ID and phone number.')],
+                    'product_verification' => ['title' => translate('Product Verification'), 'hint' => translate('Checks a serial number and security code with the authenticity system.')],
+                    'store_help' => ['title' => translate('Customer Service'), 'hint' => translate('Answers from your policy pages and FAQ, and shares support ticket, WhatsApp, phone and email for human help.')],
+                ])
+                <div class="row g-3">
+                    @foreach($capabilityLabels as $capability => $label)
+                        <div class="col-md-4">
+                            <div class="form-check d-flex gap-10 border rounded p-3 h-100">
+                                <input class="form-check-input checkbox--input checkbox--input-lg" type="checkbox" name="{{ $capability }}" id="assistant-{{ $capability }}" value="1" {{ !empty($assistantCapabilities[$capability]) ? 'checked' : '' }}>
+                                <div>
+                                    <label class="form-label text-dark fw-semibold mb-1" for="assistant-{{ $capability }}">{{ $label['title'] }}</label>
+                                    <p class="fs-12 mb-0">{{ $label['hint'] }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="{{ getDemoModeFormButton(type: 'button') }}" class="btn btn-primary {{ getDemoModeFormButton(type: 'class') }}">
+                        <i class="fi fi-sr-disk"></i> {{ translate('Save Information') }}
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div

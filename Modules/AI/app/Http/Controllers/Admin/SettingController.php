@@ -3,17 +3,20 @@
 namespace Modules\AI\app\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\New\BusinessSettingService;
 use App\Traits\ConnectionTestResponseTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Modules\AI\AIProviders\OpenAIProvider;
 use Modules\AI\app\Http\Requests\Admin\Setting\ConnectionTestRequest;
 use Modules\AI\app\Http\Requests\AICustomerUsagesLimitRequest;
 use Modules\AI\app\Http\Requests\AISettingRequest;
 use Modules\AI\app\Http\Requests\AIVendorUsagesLimitRequest;
 use Modules\AI\app\Services\New\AISettingService;
+use Modules\AI\app\Services\ShoppingAssistant\AssistantCapabilityService;
 
 class SettingController extends Controller
 {
@@ -33,7 +36,10 @@ class SettingController extends Controller
 
     public function getCustomerUsagesLimitView(): View
     {
-        return view('ai::admin-views.ai-setting.customers-usage-limits', ['AiSetting' => $this->aiSettingService->findBy(params: [])]);
+        return view('ai::admin-views.ai-setting.customers-usage-limits', [
+            'AiSetting' => $this->aiSettingService->findBy(params: []),
+            'assistantCapabilities' => app(AssistantCapabilityService::class)->settings(),
+        ]);
     }
 
     public function store(AISettingRequest $request): RedirectResponse
@@ -101,6 +107,20 @@ class SettingController extends Controller
             'customer_generate_limit' => (int) $request['customer_generate_limit'],
             'customer_image_upload_limit' => (int) $request['customer_image_upload_limit'],
         ]));
+    }
+
+    public function updateAssistantCapabilities(Request $request): RedirectResponse
+    {
+        app(BusinessSettingService::class)->updateOrInsert(
+            params: ['type' => AssistantCapabilityService::SETTING_KEY],
+            data: ['value' => json_encode(array_combine(
+                AssistantCapabilityService::CAPABILITIES,
+                array_map(fn (string $capability): int => $request->boolean($capability) ? 1 : 0, AssistantCapabilityService::CAPABILITIES),
+            ))],
+        );
+        ToastMagic::success(translate('Updated successfully'));
+
+        return redirect()->back();
     }
 
     private function saveConfiguration(array $attributes): bool
