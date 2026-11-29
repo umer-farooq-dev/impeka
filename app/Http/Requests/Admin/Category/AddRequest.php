@@ -29,6 +29,13 @@ class AddRequest extends BaseRequest
                 maxSize: getFileUploadMaxSize(unit: 'kb'),
                 isDisallowed: true
             ),
+            'size_guide_image' => getRulesStringForImageValidation(
+                rules: ['nullable', 'image'],
+                skipMimes: ['.svg'],
+                maxSize: getFileUploadMaxSize(unit: 'kb'),
+                isDisallowed: true
+            ),
+            'remove_size_guide_image' => 'nullable|boolean',
             'priority' => 'required',
         ];
     }
@@ -42,6 +49,8 @@ class AddRequest extends BaseRequest
             'image.required' => translate('Category image is required'),
             'image.mimes' => translate('Category image must be').getFileUploadFormats(skip: '.svg', asMessage: 'true'),
             'image.max' => translate('Category image must not exceed').getFileUploadMaxSize().'MB',
+            'size_guide_image.mimes' => translate('Size guide image must be').getFileUploadFormats(skip: '.svg', asMessage: 'true'),
+            'size_guide_image.max' => translate('Size guide image must not exceed').getFileUploadMaxSize().'MB',
             'priority.required' => translate(':field is required', ['field' => translate('Category priority')]),
         ];
     }

@@ -689,6 +689,33 @@ class Product extends Model
         return $this->localizedTextAttribute(field: 'fit_notes', value: $fitNotes);
     }
 
+    public function sizeGuideImageFullUrl(): ?array
+    {
+        if (! getWebConfig(name: 'product_size_guide_status')) {
+            return null;
+        }
+
+        $categoryIds = array_values(array_filter([$this->sub_sub_category_id, $this->sub_category_id, $this->category_id]));
+
+        if ($categoryIds === []) {
+            return null;
+        }
+
+        $categories = Category::query()
+            ->whereIn('id', $categoryIds)
+            ->whereNotNull('size_guide_image')
+            ->get(['id', 'size_guide_image', 'size_guide_image_storage_type'])
+            ->keyBy('id');
+
+        foreach ($categoryIds as $categoryId) {
+            if ($categories->has($categoryId)) {
+                return $categories->get($categoryId)->size_guide_image_full_url;
+            }
+        }
+
+        return null;
+    }
+
     private function localizedTextAttribute(string $field, ?string $value): ?string
     {
         if (! $this->relationLoaded('translations')) {

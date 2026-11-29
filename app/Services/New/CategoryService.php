@@ -1389,6 +1389,7 @@ class CategoryService extends BaseService
         int $position = self::POSITION_CATEGORY,
         ?UploadedFile $image = null,
         ?UploadedFile $metaImage = null,
+        ?UploadedFile $sizeGuideImage = null,
     ): ?Model {
         if ($position > $this->maxPosition()) {
             return null;
@@ -1401,7 +1402,7 @@ class CategoryService extends BaseService
             return null;
         }
 
-        return DB::transaction(function () use ($data, $position, $parentId, $businessModule, $image, $metaImage): Model {
+        return DB::transaction(function () use ($data, $position, $parentId, $businessModule, $image, $metaImage, $sizeGuideImage): Model {
             $name = $this->defaultLocaleValue($data, 'name');
 
             $category = $this->query()->create([
@@ -1409,6 +1410,8 @@ class CategoryService extends BaseService
                 'slug' => $this->uniqueSlug(base: slugFromText(text: $name, fallback: 'category'), query: $this->model->newQuery()),
                 'icon' => $this->upload(dir: self::IMAGE_DIRECTORY, format: 'webp', image: $image),
                 'icon_storage_type' => $image !== null ? $this->storageDisk() : null,
+                'size_guide_image' => $sizeGuideImage !== null ? $this->upload(dir: self::IMAGE_DIRECTORY, format: 'webp', image: $sizeGuideImage) : null,
+                'size_guide_image_storage_type' => $sizeGuideImage !== null ? $this->storageDisk() : null,
                 'parent_id' => $parentId,
                 'position' => $position,
                 'priority' => $data['priority'] ?? 0,
@@ -1450,6 +1453,7 @@ class CategoryService extends BaseService
         array $data,
         ?UploadedFile $image = null,
         ?UploadedFile $metaImage = null,
+        ?UploadedFile $sizeGuideImage = null,
     ): ?Model {
         $category = $this->query()->with('taxVats')->find($id);
 
@@ -1463,7 +1467,7 @@ class CategoryService extends BaseService
             return null;
         }
 
-        return DB::transaction(function () use ($category, $data, $parentId, $image, $metaImage): Model {
+        return DB::transaction(function () use ($category, $data, $parentId, $image, $metaImage, $sizeGuideImage): Model {
             $columns = ['priority' => $data['priority'] ?? 0];
 
             if ($name = $this->defaultLocaleValue($data, 'name')) {
@@ -1477,6 +1481,15 @@ class CategoryService extends BaseService
             if ($image !== null) {
                 $columns['icon'] = $this->updateFile(self::IMAGE_DIRECTORY, $category->icon, 'webp', $image);
                 $columns['icon_storage_type'] = $this->storageDisk();
+            }
+
+            if ($sizeGuideImage !== null) {
+                $columns['size_guide_image'] = $this->updateFile(self::IMAGE_DIRECTORY, $category->size_guide_image, 'webp', $sizeGuideImage);
+                $columns['size_guide_image_storage_type'] = $this->storageDisk();
+            } elseif (! empty($data['remove_size_guide_image']) && $category->size_guide_image) {
+                $this->deleteFile(filePath: self::IMAGE_DIRECTORY.$category->size_guide_image);
+                $columns['size_guide_image'] = null;
+                $columns['size_guide_image_storage_type'] = null;
             }
 
             if ($parentId !== null) {
@@ -1522,8 +1535,8 @@ class CategoryService extends BaseService
             $descendantIds = $descendants->pluck('id')->all();
             $deletedIds = array_map('intval', [...$descendantIds, $category->id]);
             $iconPaths = collect([...$descendants, $category])
-                ->filter(fn (Model $deletedCategory): bool => (bool) $deletedCategory->icon)
-                ->map(fn (Model $deletedCategory): string => self::IMAGE_DIRECTORY.$deletedCategory->icon)
+                ->flatMap(fn (Model $deletedCategory): array => array_filter([$deletedCategory->icon, $deletedCategory->size_guide_image]))
+                ->map(fn (string $fileName): string => self::IMAGE_DIRECTORY.$fileName)
                 ->all();
 
             DB::afterCommit(function () use ($iconPaths): void {
