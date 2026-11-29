@@ -28,6 +28,34 @@
                     </div>
                     <div class="p-12 p-sm-20 bg-section rounded">
                         <div class="row g-4">
+                            <div class="col-12">
+                                <div class="border rounded p-3 bg-white d-flex flex-column gap-3">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span>
+                                            <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Abandoned Cart Reminder') }}</h5>
+                                            <p class="mb-0 fs-12">{{ translate('Emails one reminder to signed-in customers who left items in their cart. Only customers subscribed to the newsletter receive it. Needs the mail setup and the scheduler running.') }}</p>
+                                        </span>
+                                        <label class="switcher" for="cart-reminder-status">
+                                            <input class="switcher_input" type="checkbox" value="1" name="cart_reminder_status" id="cart-reminder-status" {{ $cartReminderSettings['status'] ? 'checked' : '' }}>
+                                            <span class="switcher_control"></span>
+                                        </label>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label" for="cart-reminder-delay">{{ translate('Send after (hours)') }}</label>
+                                            <input type="number" class="form-control" name="cart_reminder_delay_hours" id="cart-reminder-delay" min="1" max="168" value="{{ $cartReminderSettings['delay_hours'] }}">
+                                        </div>
+                                        <div class="col-md-9">
+                                            <label class="form-label" for="cart-reminder-subject">{{ translate('Email subject') }}</label>
+                                            <input type="text" class="form-control" name="cart_reminder_subject" id="cart-reminder-subject" maxlength="150" value="{{ $cartReminderSettings['subject'] }}">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label" for="cart-reminder-message">{{ translate('Email message') }}</label>
+                                            <textarea class="form-control" name="cart_reminder_message" id="cart-reminder-message" rows="2" maxlength="1000">{{ $cartReminderSettings['message'] }}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="col-xl-6 col-md-6">
                                 <div class="border rounded p-3 h-100 bg-white d-flex flex-column gap-3">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
