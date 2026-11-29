@@ -179,6 +179,42 @@
                     </div>
                 </div>
             </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="mb-3 mb-sm-20">
+                        <h3 class="text-capitalize">{{ translate('Product Detail Fields') }}</h3>
+                        <p class="mb-0 fs-12">
+                            {{ translate('Choose which extra details admin and vendors can add to products and customers can see on the product page and app') }}
+                        </p>
+                    </div>
+                    @php($productExtraDetailLabels = [
+                        'material' => ['title' => translate('Material'), 'hint' => translate('Fabric or material the product is made of')],
+                        'care_instructions' => ['title' => translate('Care Instructions'), 'hint' => translate('How to wash, clean and store the product')],
+                        'fit_notes' => ['title' => translate('Fit Notes'), 'hint' => translate('How the product fits, for example true to size or relaxed fit')],
+                    ])
+                    <div class="bg-section-sm">
+                        <div class="bg-white p-3 rounded border">
+                            <div class="row g-4">
+                                @foreach($productExtraDetailLabels as $field => $label)
+                                    <div class="col-xl-4 col-md-6">
+                                        <div class="form-check d-flex gap-10">
+                                            <input class="form-check-input checkbox--input checkbox--input-lg" type="checkbox"
+                                                   name="product_{{ $field }}_status" id="product-{{ $field }}-status" value="1"
+                                                   {{ isProductExtraDetailEnabled(field: $field) ? 'checked' : '' }}>
+                                            <div class="flex-grow-1">
+                                                <label for="product-{{ $field }}-status" class="form-label text-dark fw-semibold mb-1 user-select-none">
+                                                    {{ $label['title'] }}
+                                                </label>
+                                                <p class="fs-12 mb-0">{{ $label['hint'] }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="card">
                 <div class="card-body">
                     <div class="mb-3 mb-sm-20">

@@ -3284,6 +3284,11 @@ abstract class ProductService extends BaseService
         return $index === false ? ($data[$field][0] ?? null) : ($data[$field][$index] ?? null);
     }
 
+    protected function baseLocaleValueOrCurrent(array $data, string $field, Model $product): mixed
+    {
+        return array_key_exists($field, $data) ? $this->baseLocaleValue($data, $field) : $product->getRawOriginal($field);
+    }
+
     protected function storedGallery(Model $product): array
     {
         return collect(json_decode($product->images, true) ?: [])
@@ -3345,6 +3350,9 @@ abstract class ProductService extends BaseService
             'unit' => $isPhysical ? ($data['unit'] ?? null) : null,
             'product_type' => $data['product_type'],
             'details' => $this->baseLocaleValue($data, 'description'),
+            'material' => $this->baseLocaleValue($data, 'material'),
+            'care_instructions' => $this->baseLocaleValue($data, 'care_instructions'),
+            'fit_notes' => $this->baseLocaleValue($data, 'fit_notes'),
             'colors' => json_encode($isPhysical && $this->hasColors($data) ? $data['colors'] : []),
             'choice_options' => json_encode($isPhysical ? $this->getChoiceOptions($data) : []),
             'unit_price' => currencyConverter(amount: $data['unit_price'] ?? 0),
@@ -3436,6 +3444,9 @@ abstract class ProductService extends BaseService
             'brand_id' => $isPhysical ? (array_key_exists('brand_id', $data) ? $data['brand_id'] : $product['brand_id']) : null,
             'unit' => $isPhysical ? ($data['unit'] ?? null) : null,
             'details' => $this->baseLocaleValue($data, 'description'),
+            'material' => $this->baseLocaleValueOrCurrent($data, 'material', $product),
+            'care_instructions' => $this->baseLocaleValueOrCurrent($data, 'care_instructions', $product),
+            'fit_notes' => $this->baseLocaleValueOrCurrent($data, 'fit_notes', $product),
             'colors' => json_encode($isPhysical && $this->hasColors($data) ? $data['colors'] : []),
             'choice_options' => json_encode($isPhysical ? $this->getChoiceOptions($data) : []),
             'unit_price' => currencyConverter(amount: $data['unit_price'] ?? 0),

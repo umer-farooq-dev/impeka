@@ -87,6 +87,9 @@ class Product extends Model
         'unit',
         'product_type',
         'details',
+        'material',
+        'care_instructions',
+        'fit_notes',
         'colors',
         'choice_options',
         'unit_price',
@@ -135,6 +138,9 @@ class Product extends Model
         'unit' => 'string',
         'product_type' => 'string',
         'details' => 'string',
+        'material' => 'string',
+        'care_instructions' => 'string',
+        'fit_notes' => 'string',
         'tax' => 'float',
         'tax_type' => 'string',
         'tax_model' => 'string',
@@ -666,6 +672,30 @@ class Product extends Model
         return getCurrentLocaleTranslation(translations: $this->translations, field: 'description')
             ?? getCurrentLocaleTranslation(translations: $this->translations, field: 'details')
             ?? $detail;
+    }
+
+    public function getMaterialAttribute($material): ?string
+    {
+        return $this->localizedTextAttribute(field: 'material', value: $material);
+    }
+
+    public function getCareInstructionsAttribute($careInstructions): ?string
+    {
+        return $this->localizedTextAttribute(field: 'care_instructions', value: $careInstructions);
+    }
+
+    public function getFitNotesAttribute($fitNotes): ?string
+    {
+        return $this->localizedTextAttribute(field: 'fit_notes', value: $fitNotes);
+    }
+
+    private function localizedTextAttribute(string $field, ?string $value): ?string
+    {
+        if (! $this->relationLoaded('translations')) {
+            return $value;
+        }
+
+        return getCurrentLocaleTranslation(translations: $this->translations, field: $field) ?? $value;
     }
 
     public function getThumbnailFullUrlAttribute(): string|null|array

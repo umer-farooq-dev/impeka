@@ -76,6 +76,17 @@
                     <div class="blue-fire-animation"></div>
                 </div>
             </div>
+            @foreach(['material' => ['label' => translate('Material'), 'placeholder' => translate('Ex: 100% silk')], 'care_instructions' => ['label' => translate('Care Instructions'), 'placeholder' => translate('Ex: Dry clean only')], 'fit_notes' => ['label' => translate('Fit Notes'), 'placeholder' => translate('Ex: True to size, relaxed fit')]] as $extraField => $extraFieldInfo)
+                @if(isProductExtraDetailEnabled(field: $extraField))
+                    <div class="form-group mb-0 mt-3">
+                        <label class="form-label" for="{{ getLanguageCode($language) }}_{{ $extraField }}">
+                            {{ $extraFieldInfo['label'] }} ({{ strtoupper($language) }})
+                        </label>
+                        <textarea name="{{ $extraField }}[]" id="{{ getLanguageCode($language) }}_{{ $extraField }}" class="form-control" rows="3"
+                                  placeholder="{{ $extraFieldInfo['placeholder'] }}">{{ $productExtraDetails[$extraField][$language] ?? '' }}</textarea>
+                    </div>
+                @endif
+            @endforeach
         </div>
     @endforeach
 </div>

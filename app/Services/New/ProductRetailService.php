@@ -633,7 +633,7 @@ class ProductRetailService extends ProductService
 
             $this->writeRetailDetail($product->id, $this->buildRetailDetailAttributes($data, $files, $images, $colorNames));
             $this->syncTags(product: $product, tags: $data['tags'] ?? null);
-            $this->syncTranslations(id: $product->id, data: $data, fields: ['name', 'description', 'title']);
+            $this->syncTranslations(id: $product->id, data: $data, fields: ['name', 'description', 'title', 'material', 'care_instructions', 'fit_notes']);
             $this->syncSeoData(product: $product, data: $data, files: $files, action: 'add');
             $this->syncDigitalRelations(product: $product, data: $data, authorIds: $authorIds, publishingHouseIds: $publishingHouseIds);
 
@@ -680,7 +680,7 @@ class ProductRetailService extends ProductService
 
             $this->writeRetailDetail($id, $this->buildRetailDetailUpdateAttributes($id, $data, $files, $images, $colorNames));
             $this->syncTags(product: $product, tags: $data['tags'] ?? null);
-            $this->syncTranslations(id: $id, data: $data, fields: ['name', 'description', 'title']);
+            $this->syncTranslations(id: $id, data: $data, fields: ['name', 'description', 'title', 'material', 'care_instructions', 'fit_notes']);
             $this->syncSeoData(product: $product, data: $data, files: $files, action: 'update');
             $this->syncDigitalVariations(product: $product, data: $data, files: $files);
             $this->syncDigitalRelations(product: $product, data: $data, authorIds: $authorIds, publishingHouseIds: $publishingHouseIds);

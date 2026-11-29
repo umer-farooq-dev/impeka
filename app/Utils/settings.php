@@ -116,6 +116,15 @@ if (! function_exists('isInHouseShopTemporarilyClosed')) {
     }
 }
 
+if (! function_exists('isProductExtraDetailEnabled')) {
+    function isProductExtraDetailEnabled(string $field): bool
+    {
+        $setup = getWebConfig(name: BusinessSettingService::PRODUCT_EXTRA_DETAILS_SETUP);
+
+        return is_array($setup) && (bool) ($setup[$field] ?? 0);
+    }
+}
+
 if (! function_exists('getInHouseShopConfig')) {
     function getInHouseShopConfig($key = null): string|object|array|null
     {

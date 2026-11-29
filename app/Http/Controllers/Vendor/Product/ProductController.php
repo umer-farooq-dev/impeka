@@ -16,6 +16,7 @@ use App\Services\New\AttributeService;
 use App\Services\New\AuthorService;
 use App\Services\New\BannerService;
 use App\Services\New\BrandService;
+use App\Services\New\BusinessSettingService;
 use App\Services\New\CartService;
 use App\Services\New\CategoryService;
 use App\Services\New\Clearance\StockClearanceProductService;
@@ -1042,7 +1043,7 @@ class ProductController extends BaseController
         ]);
     }
 
-    /** @return array{productNames: array<string, string>, productDescriptions: array<string, string>} */
+    /** @return array{productNames: array<string, string>, productDescriptions: array<string, string>, productExtraDetails: array<string, array<string, string>>} */
     private function getProductLocaleContent(Model $product, array $languages): array
     {
         return [
@@ -1053,19 +1054,24 @@ class ProductController extends BaseController
                 languages: $languages,
                 baseValue: (string) ($product->getRawOriginal('details') ?? ''),
             ),
+            'productExtraDetails' => collect(BusinessSettingService::PRODUCT_EXTRA_DETAIL_FIELDS)
+                ->mapWithKeys(fn (string $field): array => [$field => $this->productService->localeValues(record: $product, field: $field, languages: $languages)])
+                ->all(),
         ];
     }
 
-    /** @return array{productNames: array<string, string>, productDescriptions: array<string, string>} */
+    /** @return array{productNames: array<string, string>, productDescriptions: array<string, string>, productExtraDetails: array<string, array<string, string>>} */
     private function getProductDisplayContent(Model $product, array $languages, string $defaultLanguage): array
     {
-        return array_map(
-            fn (array $values): array => array_map(
-                fn (?string $value): string => filled($value) ? $value : (string) ($values[$defaultLanguage] ?? ''),
-                $values,
-            ),
-            $this->getProductLocaleContent(product: $product, languages: $languages),
+        $withDefaultFallback = fn (array $values): array => array_map(
+            fn (?string $value): string => filled($value) ? $value : (string) ($values[$defaultLanguage] ?? ''),
+            $values,
         );
+        $content = $this->getProductLocaleContent(product: $product, languages: $languages);
+        $extraDetails = array_map($withDefaultFallback, $content['productExtraDetails']);
+        unset($content['productExtraDetails']);
+
+        return [...array_map($withDefaultFallback, $content), 'productExtraDetails' => $extraDetails];
     }
 
     private function getDefaultLanguageProductName(Request $request): ?string

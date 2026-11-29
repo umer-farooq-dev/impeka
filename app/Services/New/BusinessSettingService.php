@@ -150,6 +150,10 @@ class BusinessSettingService extends BaseService
 
     public const FORGOT_PASSWORD_METHODS = [self::FORGOT_PASSWORD_METHOD_EMAIL, self::FORGOT_PASSWORD_METHOD_PHONE];
 
+    public const PRODUCT_EXTRA_DETAILS_SETUP = 'product_extra_details_setup';
+
+    public const PRODUCT_EXTRA_DETAIL_FIELDS = ['material', 'care_instructions', 'fit_notes'];
+
     public const REFERRAL_EARNING_CUSTOMER = 'ref_earning_customer';
 
     public const REFERRAL_EARNING_EXCHANGE_RATE = 'ref_earning_exchange_rate';
