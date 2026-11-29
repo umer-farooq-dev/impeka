@@ -24,6 +24,7 @@ use App\Http\Controllers\Web\v6\CustomerCouponController;
 use App\Http\Controllers\Web\v6\CustomerOrderActionController;
 use App\Http\Controllers\Web\v6\CustomerOrderController;
 use App\Http\Controllers\Web\v6\DigitalProductDownloadController;
+use App\Http\Controllers\Web\v6\GiftCardController;
 use App\Http\Controllers\Web\v6\HomeController;
 use App\Http\Controllers\Web\v6\LocaleController;
 use App\Http\Controllers\Web\v6\LoyaltyController;
@@ -291,6 +292,7 @@ Route::middleware(['maintenance_mode', 'guestCheck'])->controller(CustomerOrderA
 });
 
 Route::middleware(['maintenance_mode', 'guestCheck', 'customer'])->post('customer/orders/exchange-store', [ExchangeController::class, 'store'])->name('exchange-store');
+Route::middleware(['maintenance_mode', 'guestCheck', 'customer', 'throttle:10,1'])->post('customer/wallet/gift-card', [GiftCardController::class, 'redeem'])->name('gift-card.redeem');
 
 Route::middleware(['maintenance_mode', 'guestCheck'])->controller(RefundController::class)->group(function () {
     Route::get('customer/orders/refund-request/{id}', 'create')->name('refund-request');

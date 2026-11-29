@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ChattingController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\Customer\CustomerLoyaltyController;
 use App\Http\Controllers\Admin\Customer\CustomerWalletController;
+use App\Http\Controllers\Admin\Customer\GiftCardController;
 use App\Http\Controllers\Admin\Customer\VipMembershipController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
@@ -426,6 +427,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('bonus-setup-update', 'update')->name('bonus-setup-update');
                 Route::post('bonus-setup-status', 'updateStatus')->name('bonus-setup-status');
                 Route::delete('bonus-setup-delete', 'deleteBonus')->name('bonus-setup-delete');
+            });
+        });
+
+        Route::group(['prefix' => 'gift-cards', 'as' => 'gift-cards.'], function () {
+            Route::controller(GiftCardController::class)->group(function () {
+                Route::get('', 'index')->name('index');
+                Route::post('generate', 'generate')->name('generate');
+                Route::post('disable', 'disable')->name('disable');
             });
         });
 
