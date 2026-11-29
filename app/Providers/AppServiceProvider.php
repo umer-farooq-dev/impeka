@@ -6,6 +6,7 @@ use App\Enums\CacheGroup;
 use App\Exports\Queued\AdminAnalyticsExports;
 use App\Exports\Queued\AdminReportExports;
 use App\Exports\Queued\VendorReportExports;
+use App\Models\AdminActivityLog;
 use App\Models\CustomerSearch;
 use App\Models\DeliverymanNotification;
 use App\Models\DigitalProductOtpVerification;
@@ -560,6 +561,11 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $schedule->command('queue:prune-failed --hours=168')
+                ->daily()
+                ->withoutOverlapping(expiresAt: 30)
+                ->onOneServer();
+
+            $schedule->command('model:prune', ['--model' => [AdminActivityLog::class]])
                 ->daily()
                 ->withoutOverlapping(expiresAt: 30)
                 ->onOneServer();

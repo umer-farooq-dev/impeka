@@ -3,6 +3,7 @@
 use App\Enums\AuthErrorCode;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Middleware\ActivationCheckMiddleware;
+use App\Http\Middleware\AdminActivityLogMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\APIGuestMiddleware;
 use App\Http\Middleware\APILocalizationMiddleware;
@@ -165,6 +166,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'throttle' => ThrottleRequests::class,
             'verified' => EnsureEmailIsVerified::class,
             'admin' => AdminMiddleware::class,
+            'admin.activity' => AdminActivityLogMiddleware::class,
             'seller' => SellerMiddleware::class,
             'vendor' => SellerMiddleware::class,
             'customer' => CustomerMiddleware::class,

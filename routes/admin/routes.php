@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
 use App\Http\Controllers\Admin\Deliveryman\EmergencyContactController;
 use App\Http\Controllers\Admin\EarningReportController;
 use App\Http\Controllers\Admin\EmailTemplatesController;
+use App\Http\Controllers\Admin\Employee\ActivityLogController;
 use App\Http\Controllers\Admin\Employee\CustomRoleController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
 use App\Http\Controllers\Admin\HelpAndSupport\ContactController;
@@ -140,7 +141,7 @@ Route::group(['prefix' => 'login'], function () {
     Route::post('/', [LoginController::class, 'login'])->name('login');
 });
 
-Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', 'actch:admin_panel']], function () {
+Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', 'actch:admin_panel', 'admin.activity']], function () {
     Route::post('business-module/switch/{module}', [BusinessModuleController::class, 'switch'])
         ->name('business-module.switch');
 
@@ -502,6 +503,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('default-status-update', [WithdrawalMethodController::class, 'updateDefaultStatus'])->name('default-status')->defaults('userType', 'vendor');
             Route::post('status-update', [WithdrawalMethodController::class, 'updateStatus'])->name('status-update')->defaults('userType', 'vendor');
             Route::delete('delete/{id}', [WithdrawalMethodController::class, 'delete'])->name('delete')->defaults('userType', 'vendor');
+        });
+    });
+
+    Route::group(['prefix' => 'people/activity-log', 'as' => 'people.activity-log.', 'middleware' => ['module:people.team']], function () {
+        Route::controller(ActivityLogController::class)->group(function () {
+            Route::get('', 'index')->name('index');
+            Route::post('settings', 'updateSettings')->name('settings');
         });
     });
 
