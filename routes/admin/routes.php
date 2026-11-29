@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ChattingController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\Customer\CustomerLoyaltyController;
 use App\Http\Controllers\Admin\Customer\CustomerWalletController;
+use App\Http\Controllers\Admin\Customer\VipMembershipController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
@@ -425,6 +426,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('bonus-setup-update', 'update')->name('bonus-setup-update');
                 Route::post('bonus-setup-status', 'updateStatus')->name('bonus-setup-status');
                 Route::delete('bonus-setup-delete', 'deleteBonus')->name('bonus-setup-delete');
+            });
+        });
+
+        Route::group(['prefix' => 'vip-membership', 'as' => 'vip-membership.'], function () {
+            Route::controller(VipMembershipController::class)->group(function () {
+                Route::get('', 'index')->name('index');
+                Route::post('update', 'update')->name('update');
+                Route::post('birthday', 'updateBirthday')->name('birthday');
             });
         });
 

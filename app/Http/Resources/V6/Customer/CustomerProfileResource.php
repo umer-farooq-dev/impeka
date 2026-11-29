@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V6\Customer;
 
 use App\Enums\BusinessModule;
+use App\Services\New\VipMembershipService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -40,6 +41,8 @@ class CustomerProfileResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'wallet_balance' => (float) ($this->wallet_balance ?? 0),
             'loyalty_point' => (float) ($this->loyalty_point ?? 0),
+            'date_of_birth' => $this->date_of_birth?->toDateString(),
+            'membership' => app(VipMembershipService::class)->getMembership(customerId: (int) $this->id),
             'referral_code' => $this->referral_code,
             'referral_user_count' => $this->whenCounted('referredCustomers'),
             'orders_count' => $this->whenCounted('orders'),

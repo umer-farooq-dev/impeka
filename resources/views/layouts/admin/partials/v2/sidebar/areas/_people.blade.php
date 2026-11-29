@@ -33,6 +33,10 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Loyalty Points') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="loyalty" aria-label="Pin"></button></div>
             </a>
+            <a class="v2-nav-item {{ Request::is('admin/people/customer/vip-membership*') ? 'v2-is-active' : '' }}" data-item="vip-membership" href="{{ route('admin.people.customer.vip-membership.index') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('VIP Membership') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="vip-membership" aria-label="Pin"></button></div>
+            </a>
             <a class="v2-nav-item {{ Request::is('admin/people/customer/subscriber-list') ? 'v2-is-active' : '' }}" data-item="subscribers" href="{{ route('admin.people.customer.subscriber-list') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Subscriber') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="subscribers" aria-label="Pin"></button></div>
