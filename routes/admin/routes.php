@@ -37,6 +37,7 @@ use App\Http\Controllers\Admin\POS\POSOrderController;
 use App\Http\Controllers\Admin\Product\AttributeController;
 use App\Http\Controllers\Admin\Product\BrandController;
 use App\Http\Controllers\Admin\Product\CategoryController;
+use App\Http\Controllers\Admin\Product\ProductAuthenticityController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Product\SubCategoryController;
@@ -205,6 +206,18 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
             Route::patch('update/{id}', 'updatePassword');
+        });
+    });
+
+    Route::group(['prefix' => 'retail/product-authenticity', 'as' => 'retail.product-authenticity.', 'middleware' => ['module:retail.catalog']], function () {
+        Route::controller(ProductAuthenticityController::class)->group(function () {
+            Route::get('', 'index')->name('index');
+            Route::post('generate', 'generate')->name('generate');
+            Route::post('status', 'updateStatus')->name('status');
+            Route::post('flag', 'updateFlag')->name('flag');
+            Route::get('scans/{id}', 'getScans')->name('scans')->whereNumber('id');
+            Route::post('print', 'print')->name('print');
+            Route::post('settings', 'updateSettings')->name('settings');
         });
     });
 

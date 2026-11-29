@@ -268,6 +268,10 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="Pin"></button></div>
                     </a>
                 @endif
+                <a class="v2-nav-item {{ Request::is('admin/retail/product-authenticity*') ? 'v2-is-active' : '' }}" data-item="product-authenticity" href="{{ route('admin.retail.product-authenticity.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product Authenticity') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-authenticity" aria-label="Pin"></button></div>
+                </a>
             </div>
         @endif
     </div>

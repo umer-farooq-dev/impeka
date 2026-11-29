@@ -21,6 +21,7 @@ return [
     'order_details_review' => 'theme-views.users-profile.account-order-details._reviews',
     'track_order_wise_result' => 'theme-views.users-profile.account-order-details.track-order',
     'tracking-page' => 'theme-views.order.tracking-page',
+    'authenticity' => 'theme-views.authenticity',
     'track_order' => 'theme-views.order.tracking',
     'account_wishlist' => 'theme-views.users-profile.account-wishlist',
     'account_compare_list' => 'theme-views.users-profile.account-compare-list',
