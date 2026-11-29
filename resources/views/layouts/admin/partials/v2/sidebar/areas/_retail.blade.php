@@ -142,6 +142,10 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Exchange Requests') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="exchange-requests" aria-label="Pin"></button></div>
             </a>
+            <a class="v2-nav-item {{ Request::is('admin/retail/fraud-monitor*') ? 'v2-is-active' : '' }}" data-item="fraud-monitor" href="{{ route('admin.retail.fraud-monitor.index') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Fraud Monitor') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="fraud-monitor" aria-label="Pin"></button></div>
+            </a>
         @endif
     </div>
 @endif
