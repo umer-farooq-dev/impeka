@@ -149,6 +149,8 @@ class CartService extends BaseService
         'order_id',
         'cart_group_id',
         'order_note',
+        'is_gift',
+        'gift_message',
     ];
 
     public const APPLIED_TAX_TYPE_INCLUDE = 'include';

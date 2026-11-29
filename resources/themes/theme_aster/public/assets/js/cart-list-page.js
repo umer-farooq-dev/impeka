@@ -3,11 +3,15 @@
 function proceedToNextAction(){
     $('#proceed-to-next-action').on('click', function () {
         let orderNote = $('#order_note').val();
+        let giftData = $('#is_gift').length
+            ? { is_gift: $('#is_gift').is(':checked') ? 1 : 0, gift_message: $('#gift_message').val() || '' }
+            : {};
         $.post({
             url: $('#order_note_url').data('url'),
             data: {
                 _token: $('meta[name="_token"]').attr('content'),
                 order_note: orderNote,
+                ...giftData,
 
             },
             beforeSend: function () {

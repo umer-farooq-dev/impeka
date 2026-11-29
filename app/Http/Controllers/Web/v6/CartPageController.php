@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\v6;
 
 use App\Http\Controllers\Controller;
+use App\Services\New\BusinessSettingService;
 use App\Services\New\CartService;
 use App\Services\New\ShippingMethodService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -57,6 +58,11 @@ class CartPageController extends Controller
     {
         if ($request->has(self::ORDER_NOTE_SESSION_KEY)) {
             session()->put(self::ORDER_NOTE_SESSION_KEY, $request[self::ORDER_NOTE_SESSION_KEY]);
+        }
+
+        if ($request->has('is_gift')) {
+            session()->put('is_gift', $request->boolean('is_gift'));
+            session()->put('gift_message', mb_substr(trim(strip_tags((string) $request['gift_message'])), 0, BusinessSettingService::GIFT_MESSAGE_MAX_LENGTH));
         }
 
         $outOfStockItemCount = $this->cartService->uncheckOutOfStockItems(

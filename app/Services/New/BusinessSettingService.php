@@ -108,6 +108,10 @@ class BusinessSettingService extends BaseService
 
     public const ORDER_FULFILLMENT_STAGES_STATUS = 'order_fulfillment_stages_status';
 
+    public const GIFT_PACKAGING_SETUP = 'gift_packaging_setup';
+
+    public const GIFT_MESSAGE_MAX_LENGTH = 300;
+
     public const BILLING_INPUT_BY_CUSTOMER = 'billing_input_by_customer';
 
     public const GUEST_CHECKOUT = 'guest_checkout';

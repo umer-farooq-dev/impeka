@@ -1353,11 +1353,15 @@ commonFunctionalityForProductView();
 
 function checkoutFromCartList() {
     let orderNote = $("#order_note").val();
+    let giftData = $("#is_gift").length
+        ? { is_gift: $("#is_gift").is(":checked") ? 1 : 0, gift_message: $("#gift_message").val() || "" }
+        : {};
     $.post({
         url: $("#route-order-note").data("url"),
         data: {
             _token: $('meta[name="_token"]').attr("content"),
             order_note: orderNote,
+            ...giftData,
         },
         beforeSend: function () {
             $("#loading").show();
