@@ -29,6 +29,21 @@
                     <div class="p-12 p-sm-20 bg-section rounded">
                         <div class="row g-4">
                             <div class="col-xl-6 col-md-6">
+                                <label class="d-flex justify-content-between align-items-start gap-3 border rounded p-3 user-select-none h-100 bg-white">
+                                    <span>
+                                        <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('Fulfillment Stages') }}</h5>
+                                        <p class="mb-0 fs-12">
+                                            {{ translate('While an order is in packaging, admin and vendors mark Quality Check, Packed and Shipped. Customers see these steps when tracking the order.') }}
+                                        </p>
+                                    </span>
+                                    <label class="switcher" for="order-fulfillment-stages-status">
+                                        <input class="switcher_input" type="checkbox" value="1" name="order_fulfillment_stages_status"
+                                               id="order-fulfillment-stages-status" {{ $orderFulfillmentStages ? 'checked' : '' }}>
+                                        <span class="switcher_control"></span>
+                                    </label>
+                                </label>
+                            </div>
+                            <div class="col-xl-6 col-md-6">
                                 <label
                                     class="d-flex justify-content-between align-items-start gap-3 border rounded p-3 user-select-none h-100 bg-white">
                                     <span>

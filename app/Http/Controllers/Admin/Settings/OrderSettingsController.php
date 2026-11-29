@@ -48,6 +48,7 @@ class OrderSettingsController extends BaseController
             BusinessSettingService::MINIMUM_ORDER_AMOUNT_STATUS,
             BusinessSettingService::BILLING_INPUT_BY_CUSTOMER,
             BusinessSettingService::GUEST_CHECKOUT,
+            BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS,
         ]])->pluck('value', 'type');
 
         return [
@@ -55,6 +56,7 @@ class OrderSettingsController extends BaseController
             'minimumOrderAmountStatus' => (bool) $settings->get(BusinessSettingService::MINIMUM_ORDER_AMOUNT_STATUS),
             'billingInputByCustomer' => (bool) $settings->get(BusinessSettingService::BILLING_INPUT_BY_CUSTOMER),
             'guestCheckout' => (bool) $settings->get(BusinessSettingService::GUEST_CHECKOUT),
+            'orderFulfillmentStages' => (bool) $settings->get(BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS),
         ];
     }
 
@@ -66,6 +68,7 @@ class OrderSettingsController extends BaseController
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::MINIMUM_ORDER_AMOUNT_STATUS], data: ['value' => $data[BusinessSettingService::MINIMUM_ORDER_AMOUNT_STATUS] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_VERIFICATION], data: ['value' => $data[BusinessSettingService::ORDER_VERIFICATION] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::GUEST_CHECKOUT], data: ['value' => $data[BusinessSettingService::GUEST_CHECKOUT] ?? 0]);
+            $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS], data: ['value' => $data[BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::FREE_DELIVERY_STATUS], data: ['value' => $data[BusinessSettingService::FREE_DELIVERY_STATUS] ?? 0]);
             $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::FREE_DELIVERY_RESPONSIBILITY], data: ['value' => $data[BusinessSettingService::FREE_DELIVERY_RESPONSIBILITY] ?? null]);
             $this->businessSettingService->updateOrInsert(

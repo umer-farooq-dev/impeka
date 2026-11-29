@@ -19,7 +19,20 @@ class OrderStatusHistoryService extends BaseService
     public const USER_TYPE_DELIVERY_MAN = 'delivery_man';
 
     /** @var array<int, string> */
-    public const STATUS_SEQUENCE = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'returned', 'failed', 'canceled'];
+    public const STATUS_SEQUENCE = ['pending', 'confirmed', 'processing', 'quality_check', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'returned', 'failed', 'canceled'];
+
+    /** @var array<int, string> */
+    public const FULFILLMENT_STAGES = ['quality_check', 'packed', 'shipped'];
+
+    /** @var array<int, string> */
+    public const FULFILLMENT_STAGE_ORDER_STATUSES = ['processing'];
+
+    /** @var array<string, string> */
+    public const FULFILLMENT_STAGE_TRACKING = [
+        'quality_check' => 'quality_check',
+        'order_packed' => 'packed',
+        'order_shipped' => 'shipped',
+    ];
 
     public const TRACKING_ORDER_PLACED = 'order_placed';
 
@@ -138,6 +151,52 @@ class OrderStatusHistoryService extends BaseService
         }
     }
 
+    public function fulfillmentStagesEnabled(): bool
+    {
+        return (bool) getWebConfig(name: BusinessSettingService::ORDER_FULFILLMENT_STAGES_STATUS);
+    }
+
+    public function getCurrentFulfillmentStage(int|string $orderId): ?string
+    {
+        $stages = $this->query()->where('order_id', $orderId)->whereIn('status', self::FULFILLMENT_STAGES)->pluck('status')->all();
+
+        return collect(self::FULFILLMENT_STAGES)->filter(fn (string $stage): bool => in_array($stage, $stages, true))->last();
+    }
+
+    public function setFulfillmentStage(int|string $orderId, string $stage, ?int $userId, string $userType): void
+    {
+        $stageIndex = array_search($stage, self::FULFILLMENT_STAGES, true);
+
+        if ($stageIndex === false) {
+            return;
+        }
+
+        $this->query()
+            ->where('order_id', $orderId)
+            ->whereIn('status', array_slice(self::FULFILLMENT_STAGES, $stageIndex))
+            ->delete();
+
+        $this->create(data: ['order_id' => $orderId, 'user_id' => $userId ?? 0, 'user_type' => $userType, 'status' => $stage]);
+    }
+
+    /** @return array<string, string> */
+    private function physicalTrackingStatuses(): array
+    {
+        if (! $this->fulfillmentStagesEnabled()) {
+            return self::PHYSICAL_TRACKING_STATUSES;
+        }
+
+        $statuses = [];
+        foreach (self::PHYSICAL_TRACKING_STATUSES as $step => $status) {
+            $statuses[$step] = $status;
+            if ($step === 'preparing_for_shipment') {
+                $statuses = [...$statuses, ...self::FULFILLMENT_STAGE_TRACKING];
+            }
+        }
+
+        return $statuses;
+    }
+
     /** @return array<string, mixed> */
     public function getLatestStatusDates(iterable $histories): array
     {
@@ -158,7 +217,7 @@ class OrderStatusHistoryService extends BaseService
             ->unique('status')
             ->keyBy('status');
 
-        $statusMapping = $isOrderOnlyDigital ? self::DIGITAL_TRACKING_STATUSES : self::PHYSICAL_TRACKING_STATUSES;
+        $statusMapping = $isOrderOnlyDigital ? self::DIGITAL_TRACKING_STATUSES : $this->physicalTrackingStatuses();
 
         $tracking = [];
         foreach ($statusMapping as $step => $status) {

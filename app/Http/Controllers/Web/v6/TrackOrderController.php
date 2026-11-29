@@ -32,7 +32,7 @@ class TrackOrderController extends Controller
 
     private const TERMINAL_STATUSES = ['order_canceled', 'order_returned', 'order_failed'];
 
-    private const PHYSICAL_STATUSES = ['order_placed', 'order_confirmed', 'preparing_for_shipment', 'order_is_on_the_way', 'order_delivered'];
+    private const PHYSICAL_STATUSES = ['order_placed', 'order_confirmed', 'preparing_for_shipment', 'quality_check', 'order_packed', 'order_shipped', 'order_is_on_the_way', 'order_delivered'];
 
     private const DIGITAL_STATUSES = ['order_placed', 'order_confirmed', 'order_delivered'];
 
@@ -225,6 +225,9 @@ class TrackOrderController extends Controller
             'order_placed' => translate('Order Placed'),
             'order_confirmed' => translate('Order confirmed'),
             'preparing_for_shipment' => translate('Preparing for shipment'),
+            'quality_check' => translate('Quality check'),
+            'order_packed' => translate('Order packed'),
+            'order_shipped' => translate('Order shipped'),
             'order_is_on_the_way' => translate('Order is on the way'),
             'order_delivered' => translate('Order Delivered'),
             'order_returned' => translate('Order returned'),
