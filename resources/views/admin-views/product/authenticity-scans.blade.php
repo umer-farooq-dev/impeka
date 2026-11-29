@@ -1,4 +1,4 @@
-@extends('layouts.admin.app')
+@extends($layout ?? 'layouts.admin.app')
 
 @section('title', translate('Scan History'))
 
@@ -9,7 +9,7 @@
                 <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/inhouse-product-list.png') }}" alt="">
                 {{ translate('Scan History') }}
             </h2>
-            <a href="{{ route('admin.retail.product-authenticity.index') }}" class="btn btn-outline-primary">
+            <a href="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.index') }}" class="btn btn-outline-primary">
                 <i class="fi fi-rr-arrow-left"></i> {{ translate('Back') }}
             </a>
         </div>

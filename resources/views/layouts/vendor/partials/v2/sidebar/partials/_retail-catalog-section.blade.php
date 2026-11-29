@@ -49,6 +49,10 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product Gallery') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-gallery" aria-label="Pin"></button></div>
             </a>
+            <a class="v2-nav-item {{ Request::is('vendor/retail/product-authenticity*') ? 'v2-is-active' : '' }}" data-item="v-product-authenticity" href="{{ route('vendor.retail.product-authenticity.index') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product Authenticity') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-authenticity" aria-label="Pin"></button></div>
+            </a>
             <a class="v2-nav-item {{ Request::is('vendor/retail/products/stock-limit-list') ? 'v2-is-active' : '' }}" data-item="v-limited-stock" href="{{ route('vendor.retail.products.stock-limit-list') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Limited Stocks') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-limited-stock" aria-label="Pin"></button></div>

@@ -1,4 +1,4 @@
-@extends('layouts.admin.app')
+@extends($layout ?? 'layouts.admin.app')
 
 @section('title', translate('Product Authenticity'))
 
@@ -37,7 +37,7 @@
                     <div class="card-body">
                         <h3 class="mb-1">{{ translate('Generate Serial Numbers') }}</h3>
                         <p class="fs-12 mb-3">{{ translate('Each serial gets a unique number, a QR link and a hidden security code for the scratch label') }}</p>
-                        <form action="{{ route('admin.retail.product-authenticity.generate') }}" method="post">
+                        <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.generate') }}" method="post">
                             @csrf
                             <div class="row g-3">
                                 <div class="col-12">
@@ -76,6 +76,7 @@
                     </div>
                 </div>
             </div>
+            @if($showSettings ?? true)
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-body">
@@ -84,7 +85,7 @@
                             {{ translate('Customers verify products on') }}
                             <a href="{{ route('authenticity.index') }}" target="_blank" class="text-decoration-underline fw-semibold">{{ route('authenticity.index') }}</a>
                         </p>
-                        <form action="{{ route('admin.retail.product-authenticity.settings') }}" method="post">
+                        <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.settings') }}" method="post">
                             @csrf
                             <div class="row g-3">
                                 <div class="col-12">
@@ -128,6 +129,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
 
         <div class="card">
@@ -138,7 +140,7 @@
                             {{ translate('Serial List') }}
                             <span class="badge text-dark bg-body-secondary fw-semibold rounded-45">{{ $serials->total() }}</span>
                         </h3>
-                        <form action="{{ route('admin.retail.product-authenticity.index') }}" method="get" class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-end">
+                        <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.index') }}" method="get" class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-end">
                             <div class="min-w-150 min-w-100-mobile"><select name="status" class="custom-select">
                                 <option value="">{{ translate('All Status') }}</option>
                                 @foreach($statuses as $status)
@@ -164,7 +166,7 @@
                         </form>
                     </div>
 
-                    <form action="{{ route('admin.retail.product-authenticity.print') }}" method="post" target="_blank" id="serial-print-form">
+                    <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.print') }}" method="post" target="_blank" id="serial-print-form">
                         @csrf
                     </form>
 
@@ -212,7 +214,7 @@
                                     <td>{{ $serial->last_verified_at ? $serial->last_verified_at->format('d M Y, h:i A') : '-' }}</td>
                                     <td>
                                         <div class="d-flex justify-content-center gap-2">
-                                            <form action="{{ route('admin.retail.product-authenticity.status') }}" method="post">
+                                            <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.status') }}" method="post">
                                                 @csrf
                                                 <input type="hidden" name="id" value="{{ $serial->id }}">
                                                 @if($serial->status === 'active')
@@ -227,7 +229,7 @@
                                                     </button>
                                                 @endif
                                             </form>
-                                            <form action="{{ route('admin.retail.product-authenticity.flag') }}" method="post">
+                                            <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.flag') }}" method="post">
                                                 @csrf
                                                 <input type="hidden" name="id" value="{{ $serial->id }}">
                                                 <input type="hidden" name="flagged" value="{{ $serial->is_flagged ? 0 : 1 }}">
@@ -235,7 +237,7 @@
                                                     <i class="fi {{ $serial->is_flagged ? 'fi-sr-flag' : 'fi-rr-flag' }}"></i>
                                                 </button>
                                             </form>
-                                            <a href="{{ route('admin.retail.product-authenticity.scans', ['id' => $serial->id]) }}" class="btn btn-outline-info icon-btn" title="{{ translate('Scan History') }}">
+                                            <a href="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.scans', ['id' => $serial->id]) }}" class="btn btn-outline-info icon-btn" title="{{ translate('Scan History') }}">
                                                 <i class="fi fi-sr-eye"></i>
                                             </a>
                                         </div>

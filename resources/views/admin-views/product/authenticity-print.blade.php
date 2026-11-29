@@ -1,4 +1,4 @@
-@extends('layouts.admin.app')
+@extends($layout ?? 'layouts.admin.app')
 
 @section('title', translate('Authenticity Cards').' '.date('Y/m/d'))
 

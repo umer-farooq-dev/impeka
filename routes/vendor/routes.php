@@ -22,6 +22,7 @@ use App\Http\Controllers\Vendor\Order\OrderEditController;
 use App\Http\Controllers\Vendor\POS\CartController;
 use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
+use App\Http\Controllers\Vendor\Product\ProductAuthenticityController;
 use App\Http\Controllers\Vendor\Product\ProductController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
@@ -132,6 +133,17 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('details/{id}', 'getDetailsView')->name('details');
                     Route::post('update-status', 'updateStatus')->name('update-status');
                     Route::get('export/{status}', 'exportList')->name('export');
+                });
+            });
+
+            Route::group(['prefix' => 'retail/product-authenticity', 'as' => 'retail.product-authenticity.'], function () {
+                Route::controller(ProductAuthenticityController::class)->group(function () {
+                    Route::get('', 'index')->name('index');
+                    Route::post('generate', 'generate')->name('generate');
+                    Route::post('status', 'updateStatus')->name('status');
+                    Route::post('flag', 'updateFlag')->name('flag');
+                    Route::get('scans/{id}', 'getScans')->name('scans')->whereNumber('id');
+                    Route::post('print', 'print')->name('print');
                 });
             });
 
