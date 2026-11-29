@@ -533,6 +533,23 @@
                                                                 allowfullscreen></iframe>
                                                     </div>
                                                 @endif
+@php($limitedEdition = app(\App\Services\New\LimitedEditionService::class))
+@if($limitedEdition->isLimited($product))
+    @php($launchAt = $limitedEdition->launchAt($product))
+    @php($earlyTier = $limitedEdition->earlyAccessTierName($product))
+    <div class="alert alert-warning mb-3 fs-14">
+        <div class="fw-bold">{{ translate('Limited Edition') }}</div>
+        @if($launchAt && $launchAt->isFuture())
+            <div>{{ translate('Available from :date', ['date' => $launchAt->format('d M Y, h:i A')]) }}</div>
+            @if($earlyTier)
+                <div>{{ translate(':tier members and above can buy now', ['tier' => $earlyTier]) }}</div>
+            @endif
+        @endif
+        @if((int) $product->getRawOriginal('purchase_limit') > 0)
+            <div>{{ translate('Limited to :count per customer', ['count' => (int) $product->getRawOriginal('purchase_limit')]) }}</div>
+        @endif
+    </div>
+@endif
                                                 @if ($product['details'])
                                                     <div
                                                         class="p-details-description text-body col-lg-12 col-md-12 details-text-justify rich-editor-html-content" style="max-height: 525px">

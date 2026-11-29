@@ -25,6 +25,7 @@
             @include('admin-views.product.update._basic-setup')
             @include("admin-views.product.update._general-setup")
             @include("admin-views.product.update._pricing-others")
+            @include('admin-views.product.partials._limited-edition')
             @include("admin-views.product.update._product-variation-setup")
             <div class="row product-image-wrapper g-3 mt-0">
                 @include("admin-views.product.update._additional-images")

@@ -40,6 +40,7 @@
             @include('vendor-views.product.add._basic-setup')
             @include("vendor-views.product.add._general-setup")
             @include("vendor-views.product.add._pricing-others")
+            @include('admin-views.product.partials._limited-edition')
             @include("vendor-views.product.add._product-variation-setup")
             <div class="row product-image-wrapper gx-2 gy-3 mt-0">
                 @include("vendor-views.product.add._additional-images")

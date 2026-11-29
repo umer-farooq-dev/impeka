@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V6\Customer;
 
 use App\Models\Product;
+use App\Services\New\LimitedEditionService;
 use Illuminate\Http\Request;
 
 class ProductDetailResource extends ProductResource
@@ -16,6 +17,7 @@ class ProductDetailResource extends ProductResource
             'care_instructions' => isProductExtraDetailEnabled(field: 'care_instructions') ? $this->care_instructions : null,
             'fit_notes' => isProductExtraDetailEnabled(field: 'fit_notes') ? $this->fit_notes : null,
             'size_guide_image_full_url' => $this->resource instanceof Product ? $this->resource->sizeGuideImageFullUrl() : null,
+            'limited_edition' => $this->resource instanceof Product ? $this->limitedEdition($request) : null,
             'colors_formatted' => $this->whenHas('colors_formatted'),
             'average_review' => $this->whenHas('average_review'),
             'digital_product_authors_names' => $this->whenHas('digital_product_authors_names'),
@@ -47,6 +49,25 @@ class ProductDetailResource extends ProductResource
                     'image_full_url' => $review->customer->image_full_url,
                 ] : null,
             ])->values()),
+        ];
+    }
+
+    private function limitedEdition(Request $request): ?array
+    {
+        $service = app(LimitedEditionService::class);
+
+        if (! $service->isLimited($this->resource)) {
+            return null;
+        }
+
+        $customerId = $request->user()?->id;
+
+        return [
+            'launch_at' => $service->launchAt($this->resource)?->toIso8601String(),
+            'early_access_tier' => $service->earlyAccessTierName($this->resource),
+            'purchase_limit' => (int) $this->resource->getRawOriginal('purchase_limit') ?: null,
+            'can_purchase_now' => $service->isPurchasableNow(product: $this->resource, customerId: $customerId),
+            'remaining_for_you' => $service->remainingAllowance(product: $this->resource, customerId: $customerId, guestId: null),
         ];
     }
 }

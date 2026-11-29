@@ -524,6 +524,23 @@
                                                 <tbody>
                                                 <tr>
                                                     <td>
+@php($limitedEdition = app(\App\Services\New\LimitedEditionService::class))
+@if($limitedEdition->isLimited($product))
+    @php($launchAt = $limitedEdition->launchAt($product))
+    @php($earlyTier = $limitedEdition->earlyAccessTierName($product))
+    <div class="alert alert-warning mb-3 fs-14">
+        <div class="fw-bold">{{ translate('Limited Edition') }}</div>
+        @if($launchAt && $launchAt->isFuture())
+            <div>{{ translate('Available from :date', ['date' => $launchAt->format('d M Y, h:i A')]) }}</div>
+            @if($earlyTier)
+                <div>{{ translate(':tier members and above can buy now', ['tier' => $earlyTier]) }}</div>
+            @endif
+        @endif
+        @if((int) $product->getRawOriginal('purchase_limit') > 0)
+            <div>{{ translate('Limited to :count per customer', ['count' => (int) $product->getRawOriginal('purchase_limit')]) }}</div>
+        @endif
+    </div>
+@endif
                                                         @if($product->video_url != null && (str_contains($product->video_url, "youtube.com/embed/")))
                                                             <div class="col-12 mb-4 text-center">
                                                                 <iframe width="560" height="315" src="{{ $product->video_url }}"

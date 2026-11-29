@@ -774,6 +774,12 @@ class CartService extends BaseService
             return ['status' => self::STATUS_FAILED, 'reason' => self::REASON_SHOP_UNAVAILABLE];
         }
 
+        $limitedEditionBlocker = app(LimitedEditionService::class)->getCartBlocker(product: $product, quantity: max(1, (int) ($data['quantity'] ?? 1)), customerId: $customerId, guestId: $guestId);
+
+        if ($limitedEditionBlocker !== null) {
+            return $limitedEditionBlocker;
+        }
+
         if ($product['product_type'] == self::PRODUCT_TYPE_DIGITAL) {
             return $this->addDigitalProduct(
                 product: $product,
@@ -807,6 +813,12 @@ class CartService extends BaseService
     ): array {
         if ($cartItem === null) {
             return ['status' => self::STATUS_FAILED, 'qty' => $quantity, 'reason' => self::REASON_CART_ITEM_NOT_FOUND];
+        }
+
+        $limitedEditionBlocker = $product === null ? null : app(LimitedEditionService::class)->getCartBlocker(product: $product, quantity: (int) $quantity, customerId: $customerId, guestId: $guestId, ignoreCartItemId: (int) $cartItem['id']);
+
+        if ($limitedEditionBlocker !== null) {
+            return [...$limitedEditionBlocker, 'qty' => $cartItem['quantity']];
         }
 
         $status = self::STATUS_SUCCESS;
@@ -876,6 +888,9 @@ class CartService extends BaseService
             self::REASON_CART_ITEM_NOT_FOUND => translate('Product not found in cart'),
             self::REASON_QUANTITY_UPDATED => translate('Updated successfully'),
             self::REASON_STOCK_LIMITED => translate('Sorry stock is limited'),
+            LimitedEditionService::REASON_NOT_LAUNCHED => translate('This limited edition is available from :date', ['date' => $result['launch_at'] ?? '']),
+            LimitedEditionService::REASON_PURCHASE_LIMIT => translate('This limited edition is limited to :limit per customer. You can add :remaining more.', ['limit' => $result['purchase_limit'] ?? 0, 'remaining' => $result['remaining'] ?? 0]),
+            default => translate('Product is unavailable'),
         };
     }
 
