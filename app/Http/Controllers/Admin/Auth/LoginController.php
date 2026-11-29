@@ -6,6 +6,7 @@ use App\Enums\SessionKey;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Auth\LoginRequest;
+use App\Services\New\AdminActivityLogService;
 use App\Services\New\Auth\AdminAuthService;
 use App\Services\New\Auth\AdminTwoFactorService;
 use App\Services\New\BusinessSettingService;
@@ -135,6 +136,7 @@ class LoginController extends Controller
 
         auth('admin')->login($admin, (bool) $request['remember']);
         $this->adminAuthService->clearLoginFailures(identity: $identity, account: null);
+        app(AdminActivityLogService::class)->record(adminId: (int) $admin->id, action: AdminActivityLogService::ACTION_LOGIN, request: $request, statusCode: 200);
 
         $dashboard = businessModuleDashboardUrl();
 
@@ -149,6 +151,7 @@ class LoginController extends Controller
             ? 'admin_login_url'
             : 'employee_login_url';
 
+        app(AdminActivityLogService::class)->record(adminId: (int) auth('admin')->id(), action: AdminActivityLogService::ACTION_LOGOUT, request: request(), statusCode: 200);
         auth('admin')->logout();
         session()->invalidate();
         session()->flash('success', translate('Logged out successfully'));

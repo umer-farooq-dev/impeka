@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Services\New\AdminActivityLogService;
 use App\Services\New\Auth\AdminAuthService;
 use App\Services\New\Auth\AdminTwoFactorService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -43,6 +44,7 @@ class TwoFactorController extends Controller
 
         if (! $this->adminTwoFactorService->verify(secret: (string) $admin->two_factor_secret, code: $request['code'])) {
             $pending['attempts'] = (int) ($pending['attempts'] ?? 0) + 1;
+            app(AdminActivityLogService::class)->record(adminId: (int) $admin->id, action: AdminActivityLogService::ACTION_TWO_FACTOR_FAILED, request: $request, statusCode: 422);
 
             if ($pending['attempts'] >= AdminTwoFactorService::MAX_CODE_ATTEMPTS) {
                 return $this->restartLogin(message: translate('Too many wrong codes. Please sign in again.'));
@@ -58,6 +60,7 @@ class TwoFactorController extends Controller
         session()->regenerate();
         auth('admin')->login($admin, (bool) ($pending['remember'] ?? false));
         $this->adminAuthService->clearLoginFailures(identity: (string) ($pending['identity'] ?? $admin->email), account: null);
+        app(AdminActivityLogService::class)->record(adminId: (int) $admin->id, action: AdminActivityLogService::ACTION_LOGIN, request: $request, statusCode: 200, subject: ['two_factor' => 'yes']);
 
         return redirect(businessModuleDashboardUrl());
     }

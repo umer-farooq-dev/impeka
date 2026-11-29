@@ -145,6 +145,10 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Roles & Permission') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="roles" aria-label="Pin"></button></div>
             </a>
+            <a class="v2-nav-item {{ Request::is('admin/people/activity-log*') ? 'v2-is-active' : '' }}" data-item="activity-log" href="{{ route('admin.people.activity-log.index') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Activity Log') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="activity-log" aria-label="Pin"></button></div>
+            </a>
         </div>
     </div>
 @endif
