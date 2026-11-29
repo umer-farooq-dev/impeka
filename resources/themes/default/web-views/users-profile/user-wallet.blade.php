@@ -9,6 +9,16 @@
 @endpush
 
 @section('content')
+<div class="container mt-3">
+    <form action="{{ route('gift-card.redeem') }}" method="post" class="border rounded p-3 d-flex gap-2 flex-wrap align-items-end">
+        @csrf
+        <div class="flex-grow-1">
+            <label class="form-label mb-1" for="gift-card-code">{{ translate('Redeem a gift card') }}</label>
+            <input type="text" class="form-control text-uppercase" name="code" id="gift-card-code" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn--primary">{{ translate('Redeem') }}</button>
+    </form>
+</div>
     <div class="container py-2 py-md-4 p-0 p-md-2 user-profile-container px-5px">
         <div class="row">
             @include('web-views.partials._profile-aside')

@@ -23,6 +23,7 @@ use App\Http\Controllers\RestAPI\v6\Customer\DeliverymanReviewController;
 use App\Http\Controllers\RestAPI\v6\Customer\DeliveryRestrictionController;
 use App\Http\Controllers\RestAPI\v6\Customer\DigitalCatalogueController;
 use App\Http\Controllers\RestAPI\v6\Customer\DigitalProductDownloadController;
+use App\Http\Controllers\RestAPI\v6\Customer\GiftCardController;
 use App\Http\Controllers\RestAPI\v6\Customer\GuestController;
 use App\Http\Controllers\RestAPI\v6\Customer\LoyaltyController;
 use App\Http\Controllers\RestAPI\v6\Customer\NotificationController;
@@ -250,6 +251,8 @@ Route::controller(OrderTrackingController::class)->prefix('orders')->middleware(
     Route::get('{id}/tracking', 'getTracking')->whereNumber('id');
     Route::get('{id}/status-history', 'getStatusHistory')->whereNumber('id');
 });
+
+Route::post('customer/gift-cards/redeem', [GiftCardController::class, 'redeem'])->middleware(['auth:api', 'throttle:10,1']);
 
 Route::controller(ExchangeRequestController::class)->prefix('customer/exchanges')->middleware('auth:api')->group(function () {
     Route::get('/', 'getList');
