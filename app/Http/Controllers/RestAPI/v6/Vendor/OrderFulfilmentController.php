@@ -13,12 +13,14 @@ use App\Services\New\DeliveryManService;
 use App\Services\New\OrderDetailService;
 use App\Services\New\OrderExpectedDeliveryHistoryService;
 use App\Services\New\OrderService;
+use App\Services\New\OrderStatusHistoryService;
 use App\Services\New\OrderStatusService;
 use App\Services\New\OrderTransactionService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Modules\ApiPlayground\app\Attributes\ApiDoc;
 
 class OrderFulfilmentController extends BaseApiController
@@ -38,7 +40,29 @@ class OrderFulfilmentController extends BaseApiController
         private readonly OrderTransactionService $orderTransactionService,
         private readonly DeliveryManService $deliveryManService,
         private readonly OrderStatusService $orderStatusService,
+        private readonly OrderStatusHistoryService $orderStatusHistoryService,
     ) {}
+
+    public function updateFulfillmentStage(Request $request, string $id): JsonResponse
+    {
+        $request->validate(['stage' => ['required', Rule::in(OrderStatusHistoryService::FULFILLMENT_STAGES)]]);
+
+        $order = $this->orderService->findForSeller(id: (int) $id, sellerId: $this->sellerId($request));
+
+        if ($order === null) {
+            return $this->orderNotFound();
+        }
+
+        if (! $this->orderStatusHistoryService->fulfillmentStagesEnabled() || ! in_array($order['order_status'], OrderStatusHistoryService::FULFILLMENT_STAGE_ORDER_STATUSES, true)) {
+            return $this->responseFormatter(config: config('response.invalid_request'));
+        }
+
+        $this->orderStatusHistoryService->setFulfillmentStage(orderId: $order->id, stage: $request['stage'], userId: $this->sellerId($request), userType: self::SELLER_USER_TYPE);
+
+        return $this->responseFormatter(config: config('response.data_updated'), content: [
+            'fulfillment_stage' => $this->orderStatusHistoryService->getCurrentFulfillmentStage(orderId: $order->id),
+        ]);
+    }
 
     #[ApiDoc(
         summary: 'Change the status of a seller order',

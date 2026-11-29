@@ -250,6 +250,7 @@ Route::middleware('v6_seller_auth')->prefix('seller')->group(function () {
 Route::middleware('v6_seller_auth')->prefix('seller')->group(function () {
     Route::controller(OrderFulfilmentController::class)->prefix('orders')->group(function () {
         Route::put('{id}/status', 'updateStatus')->whereNumber('id');
+        Route::put('{id}/fulfillment-stage', 'updateFulfillmentStage')->whereNumber('id');
         Route::post('{id}/digital-files', 'uploadDigitalFile')->whereNumber('id');
         Route::put('{id}/third-party-delivery', 'assignThirdPartyDelivery')->whereNumber('id');
         Route::put('{id}/address', 'updateAddress')->whereNumber('id');
