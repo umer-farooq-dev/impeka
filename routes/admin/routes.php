@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\HelpAndSupport\HelpTopicController;
 use App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController;
 use App\Http\Controllers\Admin\Notification\NotificationController;
 use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
+use App\Http\Controllers\Admin\Order\FraudMonitorController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\Order\RefundController;
@@ -272,6 +273,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('multiple-product-details', 'getMultipleProductDetailsView')->name('multiple-product-details');
             Route::get('search', 'getSearchedProductsView')->name('search-product');
             Route::get('search-all-product', 'getSearchedAllProductsView')->name('search-all-type-product');
+        });
+    });
+
+    Route::group(['prefix' => 'retail/fraud-monitor', 'as' => 'retail.fraud-monitor.', 'middleware' => ['module:retail.orders']], function () {
+        Route::controller(FraudMonitorController::class)->group(function () {
+            Route::get('', 'index')->name('index');
+            Route::post('settings', 'updateSettings')->name('settings');
         });
     });
 
