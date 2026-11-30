@@ -454,10 +454,50 @@
                 </div>
             </div>
         </form>
+
+        <div class="card card-sm shadow-1 mt-3">
+            <div class="card-body">
+                <div class="pb-12 pb-sm-20">
+                    <h3>{{ translate('Homepage Sections') }}</h3>
+                    <p class="mb-0 fs-12">{{ translate('Turn a section off to hide it from the website homepage. Changes save right away.') }}</p>
+                </div>
+                <div class="p-12 p-sm-20 bg-section rounded">
+                    <div class="row g-3">
+                        @foreach(\App\Services\New\BusinessSettingService::HOME_SECTIONS as $sectionKey => $sectionLabel)
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="d-flex justify-content-between align-items-center gap-3 border rounded bg-white p-3">
+                                    <span class="fw-semibold text-dark">{{ translate($sectionLabel) }}</span>
+                                    <label class="switcher" for="home-section-{{ $sectionKey }}">
+                                        <input class="switcher_input home-section-switch" type="checkbox" value="1" id="home-section-{{ $sectionKey }}"
+                                               data-section="{{ $sectionKey }}" {{ ($businessSetting['home_sections'][$sectionKey] ?? 1) ? 'checked' : '' }}>
+                                        <span class="switcher_control"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     @include("layouts.admin.partials.offcanvas._website-setup")
 @endsection
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/business-settings/business-settings.js') }}"></script>
+    <script>
+        $(document).on('change', '.home-section-switch', function () {
+            const $switch = $(this);
+            $.post('{{ route('admin.settings.business-settings.website-setup.home-section') }}', {
+                _token: '{{ csrf_token() }}',
+                section: $switch.data('section'),
+                status: $switch.is(':checked') ? 1 : 0,
+            }).done(function (response) {
+                toastMagic.success(response.message);
+            }).fail(function () {
+                $switch.prop('checked', !$switch.is(':checked'));
+                toastMagic.error('{{ translate('Something went wrong. Please try again.') }}');
+            });
+        });
+    </script>
 @endpush

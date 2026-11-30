@@ -591,7 +591,7 @@ $(document).ready(function () {
     $(".hero-slider").owlCarousel({
         loop: isLoopHeroSlider,
         autoplay: isLoopHeroSlider,
-        margin: 20,
+        margin: 0,
         nav: isLoopHeroSlider,
         navText:
             directionFromSession === "rtl"
@@ -605,8 +605,9 @@ $(document).ready(function () {
                   ],
         dots: isLoopHeroSlider,
         autoplayHoverPause: isLoopHeroSlider,
-        autoplaySpeed: 1500,
-        slideTransition: "linear",
+        autoplaySpeed: 900,
+        autoplayTimeout: 6000,
+        slideTransition: "ease",
         items: 1,
         rtl: directionFromSession === "rtl",
         ltr: directionFromSession === "ltr",

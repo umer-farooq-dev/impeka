@@ -7,10 +7,12 @@ use App\Http\Requests\Admin\Setting\Website\SetupUpdateRequest;
 use App\Services\New\BusinessSettingService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class WebsiteSetupController extends BaseController
 {
@@ -62,11 +64,26 @@ class WebsiteSetupController extends BaseController
         return back();
     }
 
+    /** Show or hide one homepage section; called by the switch without reloading the page. */
+    public function updateHomeSection(Request $request): JsonResponse
+    {
+        $request->validate([
+            'section' => ['required', Rule::in(array_keys(BusinessSettingService::HOME_SECTIONS))],
+            'status' => 'required|boolean',
+        ]);
+
+        $current = (array) json_decode((string) $this->businessSettingService->findBy(params: ['type' => BusinessSettingService::HOME_SECTIONS_SETUP])?->value, true);
+        $current[$request['section']] = $request->boolean('status') ? 1 : 0;
+        $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::HOME_SECTIONS_SETUP], data: ['value' => json_encode($current)]);
+
+        return response()->json(['message' => translate(':item updated successfully', ['item' => translate(BusinessSettingService::HOME_SECTIONS[$request['section']])])]);
+    }
+
     /** @return array<string, mixed> */
     private function getWebsiteSetup(): array
     {
         $settings = $this->businessSettingService
-            ->getList(dataLimit: 'all', filters: ['type' => ['colors', BusinessSettingService::STOREFRONT_TYPOGRAPHY, ...array_keys(self::SETUP_IMAGES)]])
+            ->getList(dataLimit: 'all', filters: ['type' => ['colors', BusinessSettingService::STOREFRONT_TYPOGRAPHY, BusinessSettingService::HOME_SECTIONS_SETUP, ...array_keys(self::SETUP_IMAGES)]])
             ->pluck('value', 'type');
 
         $colors = json_decode((string) $settings->get('colors'), true);
@@ -78,6 +95,7 @@ class WebsiteSetupController extends BaseController
             'primary_color_light' => $colors['primary_light'] ?? '',
             'typography' => array_merge(BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY, (array) json_decode((string) $settings->get(BusinessSettingService::STOREFRONT_TYPOGRAPHY), true)),
             'fonts' => BusinessSettingService::STOREFRONT_FONTS,
+            'home_sections' => (array) json_decode((string) $settings->get(BusinessSettingService::HOME_SECTIONS_SETUP), true),
             'web_logo' => $this->imageLink($settings->get('company_web_logo')),
             'mob_logo' => $this->imageLink($settings->get('company_mobile_logo')),
             'fav_icon' => $this->imageLink($settings->get('company_fav_icon')),

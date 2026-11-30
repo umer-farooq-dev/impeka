@@ -27,6 +27,29 @@ class BusinessSettingService extends BaseService
 
     public const STOREFRONT_TYPOGRAPHY = 'storefront_typography';
 
+    public const HOME_SECTIONS_SETUP = 'storefront_home_sections';
+
+    /** Homepage sections the admin can show or hide, in page order. */
+    public const HOME_SECTIONS = [
+        'hero_banner' => 'Hero banner',
+        'company_reliability' => 'Trust badges',
+        'categories' => 'Categories',
+        'featured_products' => 'Featured products',
+        'flash_deal' => 'Flash deal',
+        'promo_banners' => 'Promo banners',
+        'auction' => 'Auction',
+        'featured_deal' => 'Featured deal',
+        'clearance_sale' => 'Clearance sale',
+        'top_sellers' => 'Top sellers',
+        'deal_of_the_day' => 'Deal of the day and latest products',
+        'new_arrivals' => 'New arrivals',
+        'best_selling' => 'Best selling',
+        'top_rated' => 'Top rated',
+        'footer_banners' => 'Footer banners',
+        'brands' => 'Brands',
+        'category_products' => 'Category wise products',
+    ];
+
     /** Google Fonts the admin can pick for the customer website. */
     public const STOREFRONT_FONTS = [
         'Open Sans', 'Jost', 'Montserrat', 'Poppins', 'Inter', 'Lato', 'Nunito Sans', 'Raleway',
