@@ -361,6 +361,8 @@ Route::prefix('authenticity')->controller(AuthenticityController::class)->group(
     Route::post('verify', 'verify')->middleware('throttle:20,1');
 });
 
+Route::get('customer/bag-serials', [AuthenticityController::class, 'getMyBags'])->middleware('auth:api');
+
 Route::prefix('products')->controller(ProductController::class)->group(function () {
     Route::get('shipping-methods', 'getShippingMethods');
     Route::get('{slug}/share-link', 'getShareLink');

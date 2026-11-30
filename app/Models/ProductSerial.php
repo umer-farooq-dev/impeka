@@ -20,6 +20,9 @@ class ProductSerial extends Model
         'batch',
         'status',
         'order_id',
+        'order_detail_id',
+        'customer_id',
+        'sold_at',
         'verification_count',
         'is_flagged',
         'activated_at',
@@ -33,6 +36,9 @@ class ProductSerial extends Model
         'product_id' => 'integer',
         'shop_id' => 'integer',
         'order_id' => 'integer',
+        'order_detail_id' => 'integer',
+        'customer_id' => 'integer',
+        'sold_at' => 'datetime',
         'security_code' => 'encrypted',
         'verification_count' => 'integer',
         'is_flagged' => 'boolean',
@@ -49,6 +55,21 @@ class ProductSerial extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function orderDetail(): BelongsTo
+    {
+        return $this->belongsTo(OrderDetail::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
     }
 
     public function scans(): HasMany

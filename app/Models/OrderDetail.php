@@ -158,6 +158,11 @@ class OrderDetail extends Model
         return $this->hasMany(OrderDeliveryVerification::class, 'order_id', 'order_id');
     }
 
+    public function productSerials(): HasMany
+    {
+        return $this->hasMany(ProductSerial::class, 'order_detail_id');
+    }
+
     public function orderStatusHistory(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class, 'order_id', 'order_id');

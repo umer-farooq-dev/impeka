@@ -15,6 +15,7 @@
             <section class="col-lg-9">
                 @include('web-views.users-profile.account-details.partial')
                 @include('web-views.partials._exchange-request-section', ['order' => $order])
+                @include('admin-views.product.partials._storefront-order-serials', ['order' => $order])
                 <div class="bg-white shadow-sm rounded-10 mobile-full">
                     <div class="p-xxl-4 p-lg-3 p-0">
                         @if(($order['payment_method'] == 'cash_on_delivery' || $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery') && $order['bring_change_amount'] > 0)

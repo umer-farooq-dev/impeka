@@ -14,6 +14,7 @@ use App\Services\New\CustomerService;
 use App\Services\New\DigitalProductVariationService;
 use App\Services\New\OrderDetailService;
 use App\Services\New\OrderService;
+use App\Services\New\ProductSerialService;
 use App\Services\New\Pos\PosCartService;
 use App\Services\New\Pos\PosHoldOrderService;
 use App\Services\New\ProductRetailService;
@@ -284,6 +285,7 @@ class POSOrderController extends PosBaseController
             orderId: $orderId, item: $item,
             product: $product, price: $orderLine['price'], tax: $appliedTaxAmount
         ) + $this->promotionAttributionResolver->attributionForLine(productId: (int) $item['id'], product: $product, unitPrice: (float) $orderLine['price'], businessModule: BusinessModule::RETAIL, discountPerUnit: (float) $item['discount']));
+        app(ProductSerialService::class)->assignForOrder(orderId: $orderId);
 
         $taxConfig = self::getTaxSystemType();
         $appliedTaxIds = CartManager::getAppliedTaxIds(

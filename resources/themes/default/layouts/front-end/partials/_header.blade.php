@@ -123,6 +123,12 @@
                         <a class="sh-menu__link" href="{{ route('home') }}">{{ translate('Home') }}</a>
                     </li>
 
+                    @if(getWebConfig(name: 'product_authenticity_setup')['status'] ?? false)
+                        <li class="{{ request()->is('authenticity*') ? 'is-active' : '' }}">
+                            <a class="sh-menu__link" href="{{ route('authenticity.index') }}">{{ translate('Track Your Bag') }}</a>
+                        </li>
+                    @endif
+
                     @if(getWebConfig(name: 'product_brand'))
                         <li class="dropdown">
                             <a class="sh-menu__link dropdown-toggle" href="javascript:" data-toggle="dropdown">
@@ -455,6 +461,12 @@
                             <span>{{ translate('View All') }}</span>
                         </a>
                     </div>
+                </li>
+            @endif
+
+            @if(getWebConfig(name: 'product_authenticity_setup')['status'] ?? false)
+                <li class="sh-tree__section">
+                    <a class="sh-tree__head" href="{{ route('authenticity.index') }}">{{ translate('Track Your Bag') }}</a>
                 </li>
             @endif
 

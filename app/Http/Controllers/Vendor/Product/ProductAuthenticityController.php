@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Product;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Product\SerialGenerateRequest;
+use App\Models\OrderDetail;
 use App\Services\New\ProductSerialService;
 use App\Services\New\ShopService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -31,6 +32,7 @@ class ProductAuthenticityController extends BaseController
             'product_id' => $request['product_id'] ? (int) $request['product_id'] : null,
             'batch' => $request['batch'],
             'flagged' => $request['flagged'] ? 1 : null,
+            'availability' => in_array($request['availability'], ProductSerialService::AVAILABILITIES, true) ? $request['availability'] : null,
         ];
 
         return view('admin-views.product.authenticity', [
@@ -49,6 +51,8 @@ class ProductAuthenticityController extends BaseController
             'productOptions' => $this->productSerialService->getProductOptions(shopId: $shopId),
             'settings' => $this->productSerialService->settings(),
             'statuses' => ProductSerialService::STATUSES,
+            'availabilities' => ProductSerialService::AVAILABILITIES,
+            'ownerDisplays' => ProductSerialService::OWNER_DISPLAYS,
             'maxQuantity' => ProductSerialService::MAX_GENERATE_QUANTITY,
         ]);
     }
@@ -57,14 +61,14 @@ class ProductAuthenticityController extends BaseController
     {
         $shopId = $this->getShopId();
 
-        if (! array_key_exists((int) $request['product_id'], $this->productSerialService->getProductOptions(shopId: $shopId))) {
+        if ($request['product_id'] && ! array_key_exists((int) $request['product_id'], $this->productSerialService->getProductOptions(shopId: $shopId))) {
             ToastMagic::error(translate('Please select a product'));
 
             return back();
         }
 
         $serials = $this->productSerialService->generate(
-            productId: (int) $request['product_id'],
+            productId: $request['product_id'] ? (int) $request['product_id'] : null,
             quantity: (int) $request['quantity'],
             batch: $request['batch'],
             activate: $request->boolean('activate'),
@@ -74,7 +78,7 @@ class ProductAuthenticityController extends BaseController
 
         ToastMagic::success(translate(':count serial numbers generated', ['count' => $serials->count()]));
 
-        return redirect()->route(self::ROUTE_PREFIX.'.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => (int) $request['product_id']]));
+        return redirect()->route(self::ROUTE_PREFIX.'.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => (int) $request['product_id'] ?: null]));
     }
 
     public function updateStatus(Request $request): RedirectResponse
@@ -126,6 +130,26 @@ class ProductAuthenticityController extends BaseController
             'serials' => $this->productSerialService->getForPrint(ids: $request['ids'], shopId: $this->getShopId()),
             'requireSecurityCode' => $this->productSerialService->securityCodeRequired(),
         ]);
+    }
+
+    public function updateOrderSerials(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'order_detail_id' => 'required|integer',
+            'serial_ids' => 'nullable|array',
+            'serial_ids.*' => 'nullable|integer',
+        ]);
+
+        $orderDetail = OrderDetail::query()
+            ->where('seller_id', auth('seller')->id())
+            ->whereHas('order', fn ($query) => $query->where('seller_is', 'seller'))
+            ->find($request['order_detail_id']);
+        $saved = $orderDetail !== null && $this->productSerialService->syncOrderDetailSerials(orderDetail: $orderDetail, serialIds: (array) $request['serial_ids'], shopId: $this->getShopId());
+        $saved
+            ? ToastMagic::success(translate(':item updated successfully', ['item' => translate('Bag serial numbers')]))
+            : ToastMagic::error(translate('Each serial must belong to this product and must not be sold to another order'));
+
+        return back();
     }
 
     private function getShopId(): int

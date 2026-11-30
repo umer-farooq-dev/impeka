@@ -190,6 +190,8 @@ Route::middleware('v6_seller_auth')->prefix('seller')->group(function () {
         Route::get('/', 'getList');
         Route::post('/', 'generate');
         Route::put('{id}/status', 'updateStatus')->whereNumber('id');
+        Route::post('attach', 'attachToProduct');
+        Route::put('order-detail', 'updateOrderSerials');
     });
 
     Route::controller(ProductController::class)->prefix('products')->group(function () {

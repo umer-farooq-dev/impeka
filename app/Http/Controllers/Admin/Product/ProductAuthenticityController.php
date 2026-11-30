@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Product;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Product\AuthenticitySettingsRequest;
 use App\Http\Requests\Admin\Product\SerialGenerateRequest;
+use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Services\New\BusinessSettingService;
 use App\Services\New\ProductSerialService;
@@ -28,6 +29,7 @@ class ProductAuthenticityController extends BaseController
             'product_id' => $request['product_id'] ? (int) $request['product_id'] : null,
             'batch' => $request['batch'],
             'flagged' => $request['flagged'] ? 1 : null,
+            'availability' => in_array($request['availability'], ProductSerialService::AVAILABILITIES, true) ? $request['availability'] : null,
         ];
 
         return view('admin-views.product.authenticity', [
@@ -43,25 +45,27 @@ class ProductAuthenticityController extends BaseController
             'productOptions' => $this->productSerialService->getProductOptions(),
             'settings' => $this->productSerialService->settings(),
             'statuses' => ProductSerialService::STATUSES,
+            'availabilities' => ProductSerialService::AVAILABILITIES,
+            'ownerDisplays' => ProductSerialService::OWNER_DISPLAYS,
             'maxQuantity' => ProductSerialService::MAX_GENERATE_QUANTITY,
         ]);
     }
 
     public function generate(SerialGenerateRequest $request): RedirectResponse
     {
-        $product = Product::query()->withoutGlobalScopes()->find($request['product_id']);
+        $product = $request['product_id'] ? Product::query()->withoutGlobalScopes()->find($request['product_id']) : null;
         $serials = $this->productSerialService->generate(
-            productId: $product->id,
+            productId: $product?->id,
             quantity: (int) $request['quantity'],
             batch: $request['batch'],
             activate: $request->boolean('activate'),
             addedBy: 'admin',
-            shopId: $product->shop_id,
+            shopId: $product?->shop_id ?? (getInHouseShopConfig('id') ?: null),
         );
 
         ToastMagic::success(translate(':count serial numbers generated', ['count' => $serials->count()]));
 
-        return redirect()->route('admin.retail.product-authenticity.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => $product->id]));
+        return redirect()->route('admin.retail.product-authenticity.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => $product?->id]));
     }
 
     public function updateStatus(Request $request): RedirectResponse
@@ -112,6 +116,23 @@ class ProductAuthenticityController extends BaseController
         ]);
     }
 
+    public function updateOrderSerials(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'order_detail_id' => 'required|integer',
+            'serial_ids' => 'nullable|array',
+            'serial_ids.*' => 'nullable|integer',
+        ]);
+
+        $orderDetail = OrderDetail::query()->find($request['order_detail_id']);
+        $saved = $orderDetail !== null && $this->productSerialService->syncOrderDetailSerials(orderDetail: $orderDetail, serialIds: (array) $request['serial_ids']);
+        $saved
+            ? ToastMagic::success(translate(':item updated successfully', ['item' => translate('Bag serial numbers')]))
+            : ToastMagic::error(translate('Each serial must belong to this product and must not be sold to another order'));
+
+        return back();
+    }
+
     public function updateSettings(AuthenticitySettingsRequest $request): RedirectResponse
     {
         $this->businessSettingService->updateOrInsert(
@@ -121,6 +142,8 @@ class ProductAuthenticityController extends BaseController
                 'serial_prefix' => strtoupper($request['serial_prefix']),
                 'require_security_code' => $request->boolean('require_security_code') ? 1 : 0,
                 'suspicious_scan_limit' => (int) $request['suspicious_scan_limit'],
+                'auto_assign_on_order' => $request->boolean('auto_assign_on_order') ? 1 : 0,
+                'owner_display' => $request['owner_display'],
             ])],
         );
 

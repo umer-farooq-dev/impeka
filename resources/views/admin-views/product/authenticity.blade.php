@@ -1,22 +1,23 @@
 @extends($layout ?? 'layouts.admin.app')
 
-@section('title', translate('Product Authenticity'))
+@section('title', translate('Serial Numbers'))
 
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/inhouse-product-list.png') }}" alt="">
-                {{ translate('Product Authenticity') }}
+                {{ translate('Serial Numbers') }}
             </h2>
-            <p class="fs-12 mb-0 mt-1">{{ translate('Issue unique serial numbers with QR codes so customers can verify that a product is genuine') }}</p>
+            <p class="fs-12 mb-0 mt-1">{{ translate('Generate and print serial cards, send them to the maker to attach to each bag, then add the serials to the product. Each serial is registered to the customer who buys that bag.') }}</p>
         </div>
 
         <div class="row g-3 mb-3">
             @foreach([
                 'total' => ['label' => translate('Total Serials'), 'class' => 'text-dark'],
-                'active' => ['label' => translate('Active'), 'class' => 'text-success'],
-                'inactive' => ['label' => translate('Inactive'), 'class' => 'text-warning'],
+                'unassigned' => ['label' => translate('Not attached'), 'class' => 'text-warning'],
+                'in_stock' => ['label' => translate('In stock'), 'class' => 'text-success'],
+                'sold' => ['label' => translate('Sold'), 'class' => 'text-info'],
                 'revoked' => ['label' => translate('Revoked'), 'class' => 'text-danger'],
                 'flagged' => ['label' => translate('Flagged'), 'class' => 'text-danger'],
             ] as $statKey => $stat)
@@ -41,13 +42,14 @@
                             @csrf
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label class="form-label" for="serial-product-id">{{ translate('Product') }} <span class="text-danger">*</span></label>
-                                    <select name="product_id" id="serial-product-id" class="custom-select" required>
-                                        <option value="" disabled selected>{{ translate('Select product') }}</option>
+                                    <label class="form-label" for="serial-product-id">{{ translate('Product') }}</label>
+                                    <select name="product_id" id="serial-product-id" class="custom-select">
+                                        <option value="">{{ translate('Attach later from the product form') }}</option>
                                         @foreach($productOptions as $productId => $productName)
                                             <option value="{{ $productId }}" {{ old('product_id', $filters['product_id']) == $productId ? 'selected' : '' }}>{{ $productName }}</option>
                                         @endforeach
                                     </select>
+                                    <p class="fs-12 mb-0 mt-1">{{ translate('Leave empty to print cards first. Add the serials to a product when the bags arrive.') }}</p>
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label" for="serial-quantity">{{ translate('Quantity') }} <span class="text-danger">*</span></label>
@@ -119,6 +121,24 @@
                                     </div>
                                     <p class="fs-12 mb-0">{{ translate('Customers must enter the hidden code from the scratch label to verify') }}</p>
                                 </div>
+                                <div class="col-12">
+                                    <div class="form-check d-flex gap-2">
+                                        <input class="form-check-input" type="checkbox" name="auto_assign_on_order" value="1" id="auto-assign-on-order" {{ $settings['auto_assign_on_order'] ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="auto-assign-on-order">{{ translate('Give serials to orders automatically') }}</label>
+                                    </div>
+                                    <p class="fs-12 mb-0">{{ translate('When an order is placed, each bag gets an in-stock serial of that product. Staff can change it on the order page while packing.') }}</p>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="owner-display">{{ translate('Owner shown on the verify page') }}</label>
+                                    <select name="owner_display" id="owner-display" class="custom-select">
+                                        @foreach($ownerDisplays as $ownerDisplay)
+                                            <option value="{{ $ownerDisplay }}" {{ $settings['owner_display'] === $ownerDisplay ? 'selected' : '' }}>
+                                                {{ ['hidden' => translate('Do not show the name'), 'masked' => translate('Masked name, for example A**** R****'), 'full' => translate('Full name')][$ownerDisplay] ?? $ownerDisplay }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <p class="fs-12 mb-0 mt-1">{{ translate('Anyone who has the serial can open the verify page, so a masked name protects customer privacy.') }}</p>
+                                </div>
                                 <div class="col-12 d-flex justify-content-end">
                                     <button type="submit" class="btn btn-primary">
                                         <i class="fi fi-sr-disk"></i> {{ translate('Save Information') }}
@@ -145,6 +165,12 @@
                                 <option value="">{{ translate('All Status') }}</option>
                                 @foreach($statuses as $status)
                                     <option value="{{ $status }}" {{ $filters['status'] === $status ? 'selected' : '' }}>{{ translate(ucfirst($status)) }}</option>
+                                @endforeach
+                            </select></div>
+                            <div class="min-w-150 min-w-100-mobile"><select name="availability" class="custom-select">
+                                <option value="">{{ translate('All serials') }}</option>
+                                @foreach($availabilities as $availability)
+                                    <option value="{{ $availability }}" {{ $filters['availability'] === $availability ? 'selected' : '' }}>{{ ['unassigned' => translate('Not attached'), 'in_stock' => translate('In stock'), 'sold' => translate('Sold')][$availability] ?? $availability }}</option>
                                 @endforeach
                             </select></div>
                             <div class="min-w-150 min-w-100-mobile"><select name="batch" class="custom-select">
@@ -186,6 +212,7 @@
                                 <th>{{ translate('Serial Number') }}</th>
                                 <th>{{ translate('Product') }}</th>
                                 <th>{{ translate('Batch') }}</th>
+                                <th>{{ translate('Owner') }}</th>
                                 <th class="text-center">{{ translate('Status') }}</th>
                                 <th class="text-center">{{ translate('Verifications') }}</th>
                                 <th>{{ translate('Last Verified') }}</th>
@@ -204,8 +231,18 @@
                                             <span class="badge badge-danger text-bg-danger ms-1">{{ translate('Flagged') }}</span>
                                         @endif
                                     </td>
-                                    <td><div class="max-w-200 line-2 text-wrap">{{ $serial->product?->name ?? translate('Product not found') }}</div></td>
+                                    <td><div class="max-w-200 line-2 text-wrap">{{ $serial->product_id ? ($serial->product?->name ?? translate('Product not found')) : translate('Not attached') }}</div></td>
                                     <td>{{ $serial->batch ?? '-' }}</td>
+                                    <td>
+                                        @if($serial->order_id)
+                                            <div class="fs-12">
+                                                <span class="fw-semibold text-dark">{{ app(\App\Services\New\ProductSerialService::class)->getBuyerName(serial: $serial) ?? translate('Customer') }}</span>
+                                                <div>{{ translate('Order') }} #{{ $serial->order_id }} · {{ $serial->sold_at?->format('d M Y') }}</div>
+                                            </div>
+                                        @else
+                                            <span class="fs-12">{{ $serial->product_id ? translate('In stock') : '-' }}</span>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
                                         @php($statusClass = ['active' => 'success', 'inactive' => 'warning', 'revoked' => 'danger'][$serial->status] ?? 'secondary')
                                         <span class="badge text-bg-{{ $statusClass }} badge-{{ $statusClass }}">{{ translate(ucfirst($serial->status)) }}</span>
