@@ -20,6 +20,11 @@ class BannerUpdateRequest extends BaseRequest
             'banner_type' => ['required', Rule::in(array_keys($this->bannerService->getBannerTypes()))],
             'resource_type' => ['required', Rule::in(array_keys($this->bannerService->getResourceTypes()))],
             'url' => 'required_if:resource_type,'.BannerService::RESOURCE_CUSTOM.'|nullable|url',
+            'title' => 'nullable|string|max:120',
+            'sub_title' => 'nullable|string|max:255',
+            'button_text' => 'nullable|string|max:40',
+            'foreground_image' => 'nullable|image|mimes:png,webp|max:'.getFileUploadMaxSize(unit: 'kb'),
+            'remove_foreground_image' => 'nullable|boolean',
             'image' => getRulesStringForImageValidation(
                 rules: ['nullable', 'image'],
                 skipMimes: ['.svg'],

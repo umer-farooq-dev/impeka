@@ -144,6 +144,7 @@ class BannerController extends Controller
             data: $request->validated() + $request->all(),
             bannerUrl: $resource['url'],
             image: $request->file('image'),
+            foregroundImage: $request->file('foreground_image'),
         );
 
         ToastMagic::success(translate('Banner added successfully'));
@@ -166,6 +167,7 @@ class BannerController extends Controller
             data: $request->validated() + $request->all(),
             bannerUrl: $resource['url'],
             image: $request->file('image'),
+            foregroundImage: $request->file('foreground_image'),
         );
 
         if ($banner === null) {

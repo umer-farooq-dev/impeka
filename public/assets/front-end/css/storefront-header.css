@@ -1414,7 +1414,7 @@
 }
 
 /* The mobile search toggle is also used on wide screens, where the search box opens as a panel. */
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1299px) {
     .sh-header .open-search-form-mobile {
         display: none !important;
     }
@@ -1426,18 +1426,15 @@
     }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1300px) {
     .sh-header .open-search-form-mobile {
         display: inline-flex;
     }
 
-    .sh-header .sh-nav .sh-menu {
-        max-inline-size: calc(100% - 290px);
-    }
 }
 
 /* Desktop: logo in the centre, menu split on both sides, tools on the right. */
-@media (min-width: 1200px) {
+@media (min-width: 1300px) {
     .sh-header .container {
         max-width: 1320px;
     }
@@ -1501,45 +1498,25 @@
 
     .sh-nav__inner {
         block-size: 100%;
-        justify-content: flex-start;
-        padding-inline-end: 250px;
+        display: grid;
+        grid-template-columns: 1fr 250px 1fr;
+        gap: 0;
     }
 
     .sh-nav__inner > * {
         pointer-events: auto;
     }
 
-    .sh-header .sh-menu {
-        flex: 1 1 auto;
-    }
-
-    .sh-header .sh-menu::before {
-        content: "";
-        order: 1;
-        flex: 1 1 auto;
-        min-inline-size: 200px;
-    }
-
-    .sh-header .sh-menu > li {
-        order: 0;
-    }
-
-    .sh-header .sh-menu > li:nth-child(n + 4) {
-        order: 2;
-    }
 
     .sh-header .sh-catalog,
     .sh-header .sh-catalog--static {
         background-color: transparent;
         color: var(--web-secondary);
         padding-inline: 12px;
-        font-weight: 400;
+        font-weight: 600;
         border-radius: 0;
     }
 
-    .sh-header .sh-catalog .sh-catalog__icon {
-        display: none;
-    }
 
     .sh-header .sh-catalog:hover,
     .sh-header .sh-catalog:focus,
@@ -1557,11 +1534,34 @@
     }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1300px) {
     .sh-header .sh-menu__link,
     .sh-header .sh-catalog,
     .sh-header .sh-catalog--static {
         padding-inline: 10px;
         font-size: 14px;
     }
+}
+
+/* Header tools: plain outline icons like the brand design. */
+.sh-header .sh-tool {
+    background-color: transparent;
+    color: var(--web-secondary);
+    font-size: 19px;
+}
+
+.sh-header .sh-tool:hover,
+.sh-header .sh-tool:focus {
+    background-color: var(--web-primary-light);
+    color: var(--web-primary);
+}
+
+/* Category list under the header opens without a page load. */
+.sh-header .megamenu-wrap .category-menu {
+    border-radius: 10px;
+    box-shadow: 0 16px 34px rgba(28, 26, 23, 0.14);
+}
+
+.sh-header .megamenu-wrap .category-menu > li > a {
+    font-weight: 600;
 }
