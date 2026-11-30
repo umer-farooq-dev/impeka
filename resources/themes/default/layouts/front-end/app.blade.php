@@ -37,6 +37,12 @@
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/style.css') }}">
 
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/page-transition.css') }}">
+    @php($storefrontFonts = array_values(array_unique(array_filter([$web_config['typography']['heading_font'] ?? null, $web_config['typography']['body_font'] ?? null], fn ($font) => $font && $font !== 'Open Sans'))))
+    @if(count($storefrontFonts) > 0)
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ collect($storefrontFonts)->map(fn ($font) => 'family='.str_replace(' ', '+', $font).':wght@300;400;500;600;700')->implode('&') }}&display=swap">
+    @endif
     <style>
         :root {
             --base: {{ $web_config['primary_color'] }};
@@ -48,6 +54,9 @@
             --web-primary-20: {{ $web_config['primary_color'] }}20;
             --web-primary-40: {{ $web_config['primary_color'] }}40;
             --web-secondary: {{ $web_config['secondary_color'] }};
+            --web-primary-light: {{ $web_config['primary_color_light'] ?: '#F8F5F0' }};
+            --font-heading: '{{ $web_config['typography']['heading_font'] ?? 'Open Sans' }}', Georgia, serif;
+            --font-body: '{{ $web_config['typography']['body_font'] ?? 'Open Sans' }}', 'Open Sans', sans-serif;
             --web-direction: {{ Session::get('direction') }};
             --text-align-direction: {{ Session::get('direction') === "rtl" ? 'right' : 'left' }};
             --text-align-direction-alt: {{ Session::get('direction') === "rtl" ? 'left' : 'right'}};

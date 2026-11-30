@@ -3941,3 +3941,216 @@ body {
 [dir="rtl"] .sorting-item select.product-list-filter-input {
     background-position: left 12px center;
 }
+
+/* ------------------------------------------------------------------
+   Luxury storefront look: fonts and colours come from admin settings
+   (Website Setup > Color Settings and Typography).
+   ------------------------------------------------------------------ */
+body {
+    font-family: var(--font-body);
+    color: var(--web-secondary);
+}
+
+h1, h2, h3, .h1, .h2, .h3,
+.categories-title, .feature-product-title, .arrival-title, .featured_deal_title,
+.flash-deal-text, .flash-deal-text .h3, .section-header h2 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.__inline-61 {
+    background: linear-gradient(180deg, #fff 0%, var(--web-primary-light) 100%);
+    padding-bottom: 32px;
+}
+
+.btn--primary {
+    background: linear-gradient(135deg, var(--web-primary) 0%, rgba(var(--web-primary-rgb), 0.82) 100%);
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 16px rgba(var(--web-primary-rgb), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn--primary:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(var(--web-primary-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Hero */
+.hero-slider .__slide-img,
+.hero-slider .__slide-img.__slide-img-170 {
+    height: clamp(320px, 42vw, 620px);
+    width: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.hero-slider h2 {
+    font-size: clamp(30px, 4.4vw, 64px);
+    line-height: 1.08;
+    margin: 10px 0 14px;
+}
+
+.hero-slider p {
+    font-size: clamp(14px, 1.3vw, 19px);
+    margin-bottom: 22px;
+}
+
+.hero-slider .text-uppercase {
+    color: var(--web-primary);
+    letter-spacing: 0.2em;
+}
+
+.hero-slider .btn--primary {
+    padding: 12px 26px;
+}
+
+/* Trust bar */
+.__inline-61 .shipping-policy-web,
+.shipping-policy-web {
+    background: #fff;
+    border: 1px solid rgba(var(--web-primary-rgb), 0.18);
+    border-radius: 10px;
+    padding: 18px 10px;
+    box-shadow: 0 8px 24px rgba(28, 26, 23, 0.06);
+}
+
+.shipping-policy-web .shopping-method-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 10px !important;
+    background: var(--web-primary-light) !important;
+}
+
+.shipping-policy-web .shopping-method-icon img {
+    width: 30px;
+    height: 30px;
+}
+
+.shipping-policy-web p {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.__inline-61 .shipping-method-system {
+    min-height: 0;
+    margin-top: 0;
+}
+
+.__inline-61 .row .col-md-4 a.rounded > span.position-absolute {
+    max-width: 58%;
+}
+
+.__inline-61 .row .col-md-4 a.rounded .fs-14 {
+    font-size: 12px !important;
+}
+
+/* Category cards */
+.__cate-item .__img img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: transform 0.4s ease;
+}
+
+.__cate-item > a {
+    box-shadow: 0 10px 26px rgba(28, 26, 23, 0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.__cate-item > a:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(28, 26, 23, 0.18);
+}
+
+.__cate-item > a:hover .__img img {
+    transform: scale(1.04);
+}
+
+.__cate-item > a > span.position-absolute {
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 55%);
+}
+
+.__cate-item > a > span.position-absolute .h6 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+}
+
+.categories-title {
+    font-size: clamp(24px, 3vw, 36px);
+}
+
+/* Section cards */
+.__inline-62,
+.flash-deals-wrapper,
+.__featured-deal-wrap {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(28, 26, 23, 0.07);
+}
+
+.view-all-btn-text {
+    border-color: rgba(var(--web-primary-rgb), 0.4);
+    color: var(--web-primary);
+}
+
+/* Promo cards (main section banners) */
+.__inline-61 .row .footer_banner_img.__inline-63 {
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.__inline-61 a.rounded {
+    box-shadow: 0 10px 26px rgba(28, 26, 23, 0.1);
+}
+
+/* Footer */
+.page-footer {
+    background: var(--web-secondary) !important;
+}
+
+.page-footer,
+.page-footer .widget-list-link,
+.page-footer .footer-header,
+.page-footer p,
+.page-footer span {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.page-footer .footer-header {
+    font-family: var(--font-heading);
+    color: var(--web-primary) !important;
+    letter-spacing: 0.08em;
+}
+
+.page-footer .widget-list-link:hover {
+    color: var(--web-primary);
+}
+
+.hero-slider .position-absolute.top-0 {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 38%, rgba(255, 255, 255, 0) 62%);
+    pointer-events: none;
+}
+
+.hero-slider .position-absolute.top-0 a {
+    pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+    .hero-slider .position-absolute.top-0 {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.2) 100%);
+    }
+
+    .hero-slider .__slide-img,
+    .hero-slider .__slide-img.__slide-img-170 {
+        height: 420px;
+        object-position: 70% center;
+    }
+}

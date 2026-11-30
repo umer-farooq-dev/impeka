@@ -66,7 +66,7 @@ class WebsiteSetupController extends BaseController
     private function getWebsiteSetup(): array
     {
         $settings = $this->businessSettingService
-            ->getList(dataLimit: 'all', filters: ['type' => ['colors', ...array_keys(self::SETUP_IMAGES)]])
+            ->getList(dataLimit: 'all', filters: ['type' => ['colors', BusinessSettingService::STOREFRONT_TYPOGRAPHY, ...array_keys(self::SETUP_IMAGES)]])
             ->pluck('value', 'type');
 
         $colors = json_decode((string) $settings->get('colors'), true);
@@ -76,6 +76,8 @@ class WebsiteSetupController extends BaseController
             'secondary_color' => $colors['secondary'] ?? '',
             'panel_sidebar' => $colors['panel-sidebar'] ?? '',
             'primary_color_light' => $colors['primary_light'] ?? '',
+            'typography' => array_merge(BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY, (array) json_decode((string) $settings->get(BusinessSettingService::STOREFRONT_TYPOGRAPHY), true)),
+            'fonts' => BusinessSettingService::STOREFRONT_FONTS,
             'web_logo' => $this->imageLink($settings->get('company_web_logo')),
             'mob_logo' => $this->imageLink($settings->get('company_mobile_logo')),
             'fav_icon' => $this->imageLink($settings->get('company_fav_icon')),
@@ -114,6 +116,10 @@ class WebsiteSetupController extends BaseController
                 'primary_light' => $data['primary_light'] ?? null,
                 'app-primary' => $data['app-primary'] ?? null,
                 'app-secondary' => $data['app-secondary'] ?? null,
+            ])]);
+            $this->businessSettingService->updateOrInsert(params: ['type' => BusinessSettingService::STOREFRONT_TYPOGRAPHY], data: ['value' => json_encode([
+                'heading_font' => in_array($data['heading_font'] ?? null, BusinessSettingService::STOREFRONT_FONTS, true) ? $data['heading_font'] : BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY['heading_font'],
+                'body_font' => in_array($data['body_font'] ?? null, BusinessSettingService::STOREFRONT_FONTS, true) ? $data['body_font'] : BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY['body_font'],
             ])]);
             $this->businessSettingService->updateOrInsert(params: ['type' => 'download_app_apple_store'], data: ['value' => json_encode([
                 'status' => $data['app_store_download_status'] ?? 0,
