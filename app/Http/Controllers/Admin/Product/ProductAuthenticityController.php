@@ -6,7 +6,6 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\Product\AuthenticitySettingsRequest;
 use App\Http\Requests\Admin\Product\SerialGenerateRequest;
 use App\Models\OrderDetail;
-use App\Models\Product;
 use App\Services\New\BusinessSettingService;
 use App\Services\New\ProductSerialService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -53,19 +52,18 @@ class ProductAuthenticityController extends BaseController
 
     public function generate(SerialGenerateRequest $request): RedirectResponse
     {
-        $product = $request['product_id'] ? Product::query()->withoutGlobalScopes()->find($request['product_id']) : null;
         $serials = $this->productSerialService->generate(
-            productId: $product?->id,
+            productId: null,
             quantity: (int) $request['quantity'],
             batch: $request['batch'],
-            activate: $request->boolean('activate'),
+            activate: false,
             addedBy: 'admin',
-            shopId: $product?->shop_id ?? (getInHouseShopConfig('id') ?: null),
+            shopId: getInHouseShopConfig('id') ?: null,
         );
 
         ToastMagic::success(translate(':count serial numbers generated', ['count' => $serials->count()]));
 
-        return redirect()->route('admin.retail.product-authenticity.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => $product?->id]));
+        return redirect()->route('admin.retail.product-authenticity.index', array_filter(['batch' => $serials->first()?->batch]));
     }
 
     public function updateStatus(Request $request): RedirectResponse

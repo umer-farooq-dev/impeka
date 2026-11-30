@@ -12,10 +12,10 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-lg-5">
-                        <label class="form-label" for="bag-serial-numbers">{{ translate('Add serial numbers') }}</label>
+                        <label class="form-label" for="bag-serial-numbers">{{ translate('Add serial numbers') }} @if(! $editProduct?->id)<span class="text-danger">*</span>@endif</label>
                         <textarea class="form-control" name="bag_serial_numbers" id="bag-serial-numbers" rows="5"
                                   placeholder="{{ $serialService->settings()['serial_prefix'] }}-{{ now()->format('Y') }}-7KQ2M9XA"></textarea>
-                        <p class="fs-12 mb-0 mt-1">{{ translate('One serial per line. A barcode scanner works here too.') }}</p>
+                        <p class="fs-12 mb-0 mt-1">{{ translate('One serial per line. A barcode scanner works here too. Required for physical products; the serials become part of this product.') }}</p>
                     </div>
                     <div class="col-lg-7">
                         <div class="d-flex justify-content-between align-items-center mb-2">

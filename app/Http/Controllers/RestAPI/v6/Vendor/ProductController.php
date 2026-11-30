@@ -19,6 +19,7 @@ use App\Services\New\ColorService;
 use App\Services\New\Deal\DealOfTheDayService;
 use App\Services\New\Deal\FlashDealProductService;
 use App\Services\New\ProductRetailService;
+use App\Services\New\ProductSerialService;
 use App\Services\New\ShopService;
 use App\Services\New\WishlistService;
 use App\Traits\ProductTrait;
@@ -189,6 +190,7 @@ class ProductController extends BaseApiController
             publishingHouseIds: $this->resolveDigitalPublishingHouseIds($request),
             taxIds: $request['tax_ids'] ?? [],
         );
+        app(ProductSerialService::class)->syncFromProductForm(product: $product, data: $request->all(), byAdmin: false);
 
         return $this->responseFormatter(
             config: config('response.default_store_200'),

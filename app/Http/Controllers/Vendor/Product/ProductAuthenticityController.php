@@ -61,24 +61,18 @@ class ProductAuthenticityController extends BaseController
     {
         $shopId = $this->getShopId();
 
-        if ($request['product_id'] && ! array_key_exists((int) $request['product_id'], $this->productSerialService->getProductOptions(shopId: $shopId))) {
-            ToastMagic::error(translate('Please select a product'));
-
-            return back();
-        }
-
         $serials = $this->productSerialService->generate(
-            productId: $request['product_id'] ? (int) $request['product_id'] : null,
+            productId: null,
             quantity: (int) $request['quantity'],
             batch: $request['batch'],
-            activate: $request->boolean('activate'),
+            activate: false,
             addedBy: 'seller',
             shopId: $shopId,
         );
 
         ToastMagic::success(translate(':count serial numbers generated', ['count' => $serials->count()]));
 
-        return redirect()->route(self::ROUTE_PREFIX.'.index', array_filter(['batch' => $serials->first()?->batch, 'product_id' => (int) $request['product_id'] ?: null]));
+        return redirect()->route(self::ROUTE_PREFIX.'.index', array_filter(['batch' => $serials->first()?->batch, ]));
     }
 
     public function updateStatus(Request $request): RedirectResponse

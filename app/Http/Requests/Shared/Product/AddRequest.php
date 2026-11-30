@@ -4,7 +4,9 @@ namespace App\Http\Requests\Shared\Product;
 
 use App\Http\Requests\BaseRequest;
 use App\Rules\OwnedDigitalFile;
+use App\Models\Shop;
 use App\Services\New\ProductRetailService;
+use App\Services\New\ProductSerialService;
 use App\Services\New\StorageService;
 use App\Traits\CalculatorTrait;
 use Illuminate\Validation\Validator;
@@ -216,6 +218,8 @@ class AddRequest extends BaseRequest
                         'images', translate(':field is required', ['field' => translate('Product images')]).'!'
                     );
                 }
+
+                $this->validateBagSerials(validator: $validator);
 
                 if ($this['product_type'] == 'physical' && $this->isPriceCoveredByDiscount($this['unit_price'])) {
                     $validator->errors()->add(
@@ -448,6 +452,28 @@ class AddRequest extends BaseRequest
             },
             fn (Validator $validator) => $this->validateUniqueVariationSkus($validator),
         ];
+    }
+
+    /** Physical products must come with the serial numbers printed on their bags. */
+    private function validateBagSerials(Validator $validator): void
+    {
+        $serialService = app(ProductSerialService::class);
+        if ($this['product_type'] !== 'physical' || ! $serialService->isEnabled()) {
+            return;
+        }
+
+        $byAdmin = auth('admin')->check() && $this->routeIs('admin.*');
+        $sellerId = auth('seller')->id() ?? $this->attributes->get('seller')?->id;
+        $shopId = $byAdmin
+            ? (int) (getInHouseShopConfig('id') ?? 0)
+            : (int) (Shop::query()->where('seller_id', $sellerId)->value('id') ?? 0);
+        $check = $serialService->checkAttachable(serialNumbers: $this['bag_serial_numbers'], shopId: $shopId, byAdmin: $byAdmin);
+
+        if ($check['valid'] === [] && $check['invalid'] === []) {
+            $validator->errors()->add('bag_serial_numbers', translate(':field is required', ['field' => translate('Bag Serial Numbers')]).'!');
+        } elseif ($check['invalid'] !== []) {
+            $validator->errors()->add('bag_serial_numbers', translate('These serial numbers do not exist or already belong to a product').': '.implode(', ', array_slice($check['invalid'], 0, 10)));
+        }
     }
 
     private function validateUniqueVariationSkus(Validator $validator): void
