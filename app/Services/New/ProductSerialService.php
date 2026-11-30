@@ -337,13 +337,7 @@ class ProductSerialService extends BaseService
         }
 
         $attached = DB::transaction(function () use ($numbers, $product, $byAdmin): array {
-            $serials = $this->query()
-                ->whereIn('serial_number', $numbers)
-                ->whereNull('product_id')
-                ->where('status', '!=', self::STATUS_REVOKED)
-                ->where(fn (Builder $builder) => $byAdmin
-                    ? $builder->where('added_by', 'admin')->orWhere('shop_id', $product->shop_id)
-                    : $builder->where('shop_id', $product->shop_id))
+            $serials = $this->attachableQuery(numbers: $numbers, shopId: (int) $product->shop_id, byAdmin: $byAdmin)
                 ->lockForUpdate()
                 ->get();
 
@@ -360,6 +354,30 @@ class ProductSerialService extends BaseService
         });
 
         return ['attached' => $attached, 'rejected' => array_values(array_diff($numbers, $attached))];
+    }
+
+    /**
+     * Check serials typed on the product form before the product is saved.
+     *
+     * @return array{valid: array<int, string>, invalid: array<int, string>}
+     */
+    public function checkAttachable(string|array|null $serialNumbers, int $shopId, bool $byAdmin): array
+    {
+        $numbers = $this->parseSerialNumbers(input: $serialNumbers);
+        $valid = $numbers === [] ? [] : $this->attachableQuery(numbers: $numbers, shopId: $shopId, byAdmin: $byAdmin)->pluck('serial_number')->all();
+
+        return ['valid' => $valid, 'invalid' => array_values(array_diff($numbers, $valid))];
+    }
+
+    private function attachableQuery(array $numbers, int $shopId, bool $byAdmin): Builder
+    {
+        return $this->query()
+            ->whereIn('serial_number', $numbers)
+            ->whereNull('product_id')
+            ->where('status', '!=', self::STATUS_REVOKED)
+            ->where(fn (Builder $builder) => $byAdmin
+                ? $builder->where('added_by', 'admin')->orWhere('shop_id', $shopId)
+                : $builder->where('shop_id', $shopId));
     }
 
     /** Remove unsold serials from a product, so they can be attached to another one. */

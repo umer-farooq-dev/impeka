@@ -37,20 +37,10 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <h3 class="mb-1">{{ translate('Generate Serial Numbers') }}</h3>
-                        <p class="fs-12 mb-3">{{ translate('Each serial gets a unique number, a QR link and a hidden security code for the scratch label') }}</p>
+                        <p class="fs-12 mb-3">{{ translate('Generate serials and print the cards for the maker. Add each serial to its product when the bags arrive; it becomes active then.') }}</p>
                         <form action="{{ route(($routePrefix ?? 'admin.retail.product-authenticity').'.generate') }}" method="post">
                             @csrf
                             <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="form-label" for="serial-product-id">{{ translate('Product') }}</label>
-                                    <select name="product_id" id="serial-product-id" class="custom-select">
-                                        <option value="">{{ translate('Attach later from the product form') }}</option>
-                                        @foreach($productOptions as $productId => $productName)
-                                            <option value="{{ $productId }}" {{ old('product_id', $filters['product_id']) == $productId ? 'selected' : '' }}>{{ $productName }}</option>
-                                        @endforeach
-                                    </select>
-                                    <p class="fs-12 mb-0 mt-1">{{ translate('Leave empty to print cards first. Add the serials to a product when the bags arrive.') }}</p>
-                                </div>
                                 <div class="col-sm-6">
                                     <label class="form-label" for="serial-quantity">{{ translate('Quantity') }} <span class="text-danger">*</span></label>
                                     <input type="number" name="quantity" id="serial-quantity" class="form-control" min="1" max="{{ $maxQuantity }}"
@@ -60,13 +50,6 @@
                                     <label class="form-label" for="serial-batch">{{ translate('Batch') }}</label>
                                     <input type="text" name="batch" id="serial-batch" class="form-control" maxlength="100"
                                            value="{{ old('batch') }}" placeholder="{{ translate('Ex: SS26-DRESS-01') }}">
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-check d-flex gap-2">
-                                        <input class="form-check-input" type="checkbox" name="activate" value="1" id="serial-activate" checked>
-                                        <label class="form-check-label" for="serial-activate">{{ translate('Activate now') }}</label>
-                                    </div>
-                                    <p class="fs-12 mb-0">{{ translate('Inactive serials show as not yet activated until you activate them') }}</p>
                                 </div>
                                 <div class="col-12 d-flex justify-content-end">
                                     <button type="submit" class="btn btn-primary">
