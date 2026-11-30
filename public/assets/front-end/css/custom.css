@@ -4160,3 +4160,24 @@ h1, h2, h3, .h1, .h2, .h3,
 .hero-slider .__slide-img.__slide-img-170 {
     object-position: center top;
 }
+
+/* Pop-out banner: the cut-out model rises above the top edge of the banner picture. */
+.hero-slider .pt-5 {
+    background: var(--web-primary-light);
+}
+
+.hero-slider .pt-5 > img.position-absolute {
+    inset-block: 0 auto;
+    inset-inline-end: 12%;
+    inline-size: auto !important;
+    max-inline-size: 46%;
+    object-fit: contain;
+    object-position: bottom;
+    filter: drop-shadow(0 18px 28px rgba(28, 26, 23, 0.28));
+    pointer-events: none;
+    z-index: 2;
+}
+
+.hero-slider .pt-5 > .position-absolute.top-0 {
+    z-index: 3;
+}

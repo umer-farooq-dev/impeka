@@ -80,3 +80,37 @@
     <input type="url" name="url" class="form-control" placeholder="{{ translate('Enter url') }}"
            value="{{ $selectedUrl }}">
 </div>
+
+<div class="form-group">
+    <label class="form-label" for="banner-title-{{ $banner['id'] ?? 'new' }}">{{ translate('Heading') }}</label>
+    <input type="text" class="form-control" name="title" id="banner-title-{{ $banner['id'] ?? 'new' }}" maxlength="120"
+           value="{{ $banner['title'] ?? old('title') }}" placeholder="{{ translate('Ex: Elegance in every detail') }}">
+</div>
+
+<div class="form-group">
+    <label class="form-label" for="banner-sub-title-{{ $banner['id'] ?? 'new' }}">{{ translate('Sub heading') }}</label>
+    <input type="text" class="form-control" name="sub_title" id="banner-sub-title-{{ $banner['id'] ?? 'new' }}" maxlength="255"
+           value="{{ $banner['sub_title'] ?? old('sub_title') }}">
+</div>
+
+<div class="form-group">
+    <label class="form-label" for="banner-button-text-{{ $banner['id'] ?? 'new' }}">{{ translate('Button text') }}</label>
+    <input type="text" class="form-control" name="button_text" id="banner-button-text-{{ $banner['id'] ?? 'new' }}" maxlength="40"
+           value="{{ $banner['button_text'] ?? old('button_text') }}" placeholder="{{ translate('Ex: Shop now') }}">
+    <p class="fs-12 mb-0 mt-1">{{ translate('Shown on main banners and promo banners. Leave empty to show only the image.') }}</p>
+</div>
+
+<div class="form-group mb-0">
+    <label class="form-label" for="banner-foreground-{{ $banner['id'] ?? 'new' }}">{{ translate('Pop-out image') }}</label>
+    <input type="file" class="form-control" name="foreground_image" id="banner-foreground-{{ $banner['id'] ?? 'new' }}" accept=".png,.webp">
+    <p class="fs-12 mb-0 mt-1">{{ translate('Optional, for main banners. A PNG of the model with a transparent background. It is placed over the banner so the head rises above the banner edge.') }}</p>
+    @if(!empty($banner['foreground_image']))
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <img src="{{ $banner['foreground_image_full_url']['path'] ?? '' }}" alt="" width="48" height="48" class="rounded border object-contain">
+            <div class="form-check d-flex gap-2 mb-0">
+                <input class="form-check-input" type="checkbox" name="remove_foreground_image" value="1" id="remove-foreground-{{ $banner['id'] }}">
+                <label class="form-check-label" for="remove-foreground-{{ $banner['id'] }}">{{ translate('Remove pop-out image') }}</label>
+            </div>
+        </div>
+    @endif
+</div>

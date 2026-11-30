@@ -264,17 +264,19 @@ class BannerService extends BaseService
         return ['url' => $this->resolveResourceUrl($resourceType, $resource), 'reason' => null];
     }
 
-    public function create(array $data, ?string $bannerUrl = null, ?UploadedFile $image = null): ?Model
+    public function create(array $data, ?string $bannerUrl = null, ?UploadedFile $image = null, ?UploadedFile $foregroundImage = null): ?Model
     {
         return DB::transaction(fn (): Model => $this->query()->create([
             ...$this->prepareAttributes($data, $bannerUrl),
+            ...$this->contentAttributes($data),
             'theme' => theme_root_path(),
             'business_module' => $this->businessModule(),
             'photo' => $this->upload(dir: self::IMAGE_DIRECTORY, format: 'webp', image: $image),
+            'foreground_image' => $foregroundImage ? $this->upload(dir: self::IMAGE_DIRECTORY, format: 'png', image: $foregroundImage) : null,
         ]));
     }
 
-    public function update(mixed $id, array $data, ?string $bannerUrl = null, ?UploadedFile $image = null): ?Model
+    public function update(mixed $id, array $data, ?string $bannerUrl = null, ?UploadedFile $image = null, ?UploadedFile $foregroundImage = null): ?Model
     {
         $banner = $this->query()->find($id);
 
@@ -282,11 +284,20 @@ class BannerService extends BaseService
             return null;
         }
 
-        return DB::transaction(function () use ($banner, $data, $bannerUrl, $image): Model {
-            $columns = $this->prepareAttributes($data, $bannerUrl);
+        return DB::transaction(function () use ($banner, $data, $bannerUrl, $image, $foregroundImage): Model {
+            $columns = $this->prepareAttributes($data, $bannerUrl) + $this->contentAttributes($data);
 
             if ($image !== null) {
                 $columns['photo'] = $this->updateFile(self::IMAGE_DIRECTORY, $banner->photo, 'webp', $image);
+            }
+
+            if ($foregroundImage !== null) {
+                $columns['foreground_image'] = $banner->foreground_image
+                    ? $this->updateFile(self::IMAGE_DIRECTORY, $banner->foreground_image, 'png', $foregroundImage)
+                    : $this->upload(dir: self::IMAGE_DIRECTORY, format: 'png', image: $foregroundImage);
+            } elseif (! empty($data['remove_foreground_image']) && $banner->foreground_image) {
+                $this->deleteFile(filePath: self::IMAGE_DIRECTORY.$banner->foreground_image);
+                $columns['foreground_image'] = null;
             }
 
             $banner->update($columns);
@@ -396,6 +407,20 @@ class BannerService extends BaseService
             self::RESOURCE_BRAND => route('products', ['brand_id' => $resource->id, 'data_from' => 'brand', 'page' => 1]),
             default => '',
         };
+    }
+
+    /** Heading, sub heading and button label written on the banner. */
+    private function contentAttributes(array $data): array
+    {
+        if (! array_key_exists('title', $data) && ! array_key_exists('sub_title', $data) && ! array_key_exists('button_text', $data)) {
+            return [];
+        }
+
+        return [
+            'title' => filled($data['title'] ?? null) ? trim($data['title']) : null,
+            'sub_title' => filled($data['sub_title'] ?? null) ? trim($data['sub_title']) : null,
+            'button_text' => filled($data['button_text'] ?? null) ? trim($data['button_text']) : null,
+        ];
     }
 
     private function prepareAttributes(array $data, ?string $bannerUrl): array

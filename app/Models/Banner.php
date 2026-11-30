@@ -43,6 +43,7 @@ class Banner extends Model
 
     protected $fillable = [
         'photo',
+        'foreground_image',
         'banner_type',
         'theme',
         'business_module',
@@ -56,7 +57,7 @@ class Banner extends Model
         'background_color',
     ];
 
-    protected $appends = ['photo_full_url'];
+    protected $appends = ['photo_full_url', 'foreground_image_full_url'];
 
     protected $with = ['storage'];
 
@@ -94,6 +95,12 @@ class Banner extends Model
         }
 
         return $this->storageLink('banner', $value, $storage['value'] ?? 'public');
+    }
+
+    /** Transparent cut-out shown over a main banner so the model stands out of the frame. */
+    public function getForegroundImageFullUrlAttribute(): string|null|array
+    {
+        return $this->foreground_image ? $this->storageLink('banner', $this->foreground_image, 'public') : null;
     }
 
     protected static function boot(): void

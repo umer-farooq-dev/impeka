@@ -3,7 +3,8 @@
     <div class="position-relative rtl">
         <div class="owl-theme owl-carousel hero-slider" data-loop="{{ count($bannerTypeMainBanner) > 1 ? 1 : 0 }}">
             @foreach($bannerTypeMainBanner as $key=>$banner)
-                <div class="position-relative">
+                @php($popOutImage = !empty($banner['foreground_image']) ? getStorageImages(path: $banner->foreground_image_full_url, type: 'banner') : null)
+                <div class="position-relative {{ $popOutImage ? 'pt-5' : '' }}">
                     <a href="{{ $banner['url'] }}" class="d-block" @if(filled($banner['url'])) target="_blank" @endif>
                         <img class="w-100 __slide-img __slide-img-170" alt="{{ $banner['title'] ?: translate('Banner') }}"
                              src="{{ getStorageImages(path: $banner->photo_full_url, type: 'banner') }}"{!! $loop->first ? ' fetchpriority="high"' : '' !!}>
@@ -25,6 +26,9 @@
                                 </div>
                             </div>
                         </div>
+                    @endif
+                    @if($popOutImage)
+                        <img class="position-absolute h-100 d-none d-md-block" src="{{ $popOutImage }}" alt="" aria-hidden="true">
                     @endif
                 </div>
             @endforeach
