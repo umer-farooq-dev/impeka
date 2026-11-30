@@ -19,12 +19,19 @@ session()->forget('isNewCustomerInSession');
 <div class="__inline-61 d-flex flex-column gap-20">
         @php($decimalPointSettings = !empty(getWebConfig(name: 'decimal_point_settings')) ? getWebConfig(name: 'decimal_point_settings') : 0)
 
+        @if(isHomeSectionEnabled('hero_banner'))
         @include('web-views.partials._home-top-slider',['bannerTypeMainBanner'=>$bannerTypeMainBanner])
+        @endif
+        @if(isHomeSectionEnabled('company_reliability'))
         @php($companyReliability = getWebConfig(name: 'company_reliability'))
         @if($companyReliability != null)
             @include('web-views.partials._company-reliability')
         @endif
+        @endif
+        @if(isHomeSectionEnabled('categories'))
         @include('web-views.partials._category-section-home')
+        @endif
+        @if(isHomeSectionEnabled('featured_products'))
         @if ($featuredProductsList->count() > 0 )
             <div class="container">
                 <div class="__inline-62 section-card-margin">
@@ -53,9 +60,13 @@ session()->forget('isNewCustomerInSession');
                 </div>
             </div>
         @endif
+        @endif
+        @if(isHomeSectionEnabled('flash_deal'))
         @if ($flashDeal['flashDeal'] && $flashDeal['flashDealProducts'] && count($flashDeal['flashDealProducts']) > 0)
             @include('web-views.partials._flash-deal', ['decimal_point_settings'=>$decimalPointSettings])
         @endif
+        @endif
+        @if(isHomeSectionEnabled('promo_banners'))
         @if ($bannerTypeMainSectionBanners->isNotEmpty())
             <div class="container rtl">
                 <div class="row g-3">
@@ -81,13 +92,17 @@ session()->forget('isNewCustomerInSession');
                 </div>
             </div>
         @endif
+        @endif
 
+        @if(isHomeSectionEnabled('auction'))
         @if(function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status'))
             @include(auctionThemeView('web-views.partials._auction-home-slider'), ['auctionProducts' => $auctionProducts])
        @endif
+        @endif
 
 
 
+        @if(isHomeSectionEnabled('featured_deal'))
          @if($featuredDealProducts->isNotEmpty())
             <section class="featured_deal pb-3">
                 <div class="container">
@@ -114,20 +129,27 @@ session()->forget('isNewCustomerInSession');
                 </div>
             </section>
          @endif
+        @endif
 
+        @if(isHomeSectionEnabled('clearance_sale'))
         @include('web-views.partials._clearance-sale-products', ['clearanceSaleProducts' => $clearanceSaleProducts])
+        @endif
 
 
         @php($businessMode = getWebConfig(name: 'business_mode'))
+        @if(isHomeSectionEnabled('top_sellers'))
         @if ($businessMode == 'multi' && count($topVendorsList) > 0)
             @include('web-views.partials._top-sellers')
         @endif
+        @endif
 
+        @if(isHomeSectionEnabled('deal_of_the_day'))
         @include('web-views.partials._deal-of-the-day', ['decimal_point_settings' => $decimalPointSettings])
+        @endif
 
         <section class="new-arrival-section">
 
-            @if ($newArrivalProducts->count() >0 )
+            @if (isHomeSectionEnabled('new_arrivals') && $newArrivalProducts->count() >0 )
                 <div class="container rtl">
                     <div class="section-header">
                         <h2 class="arrival-title d-block mb-1">
@@ -155,11 +177,11 @@ session()->forget('isNewCustomerInSession');
             <div class="container rtl px-0 px-md-3">
                 <div class="row g-3 mx-max-md-0">
 
-                    @if ($bestSellProduct->count() >0)
+                    @if (isHomeSectionEnabled('best_selling') && $bestSellProduct->count() >0)
                         @include('web-views.partials._best-selling')
                     @endif
 
-                    @if ($topRatedProducts->count() >0)
+                    @if (isHomeSectionEnabled('top_rated') && $topRatedProducts->count() >0)
                         @include('web-views.partials._top-rated')
                     @endif
                 </div>
@@ -167,7 +189,7 @@ session()->forget('isNewCustomerInSession');
         </section>
 
 
-        @if (count($bannerTypeFooterBanner) > 1)
+        @if (isHomeSectionEnabled('footer_banners') && count($bannerTypeFooterBanner) > 1)
             <div class="container rtl">
                 <div class="promotional-banner-slider owl-carousel owl-theme">
                     @foreach($bannerTypeFooterBanner as $banner)
@@ -177,7 +199,7 @@ session()->forget('isNewCustomerInSession');
                     @endforeach
                 </div>
             </div>
-        @elseif (count($bannerTypeFooterBanner) > 0 && count($bannerTypeFooterBanner) == 1)
+        @elseif (isHomeSectionEnabled('footer_banners') && count($bannerTypeFooterBanner) == 1)
             <div class="container rtl">
                 <div class="row">
                     @foreach($bannerTypeFooterBanner as $banner)
@@ -191,7 +213,7 @@ session()->forget('isNewCustomerInSession');
             </div>
         @endif
 
-        @if($web_config['brand_setting'] && $brands->count() > 0)
+        @if(isHomeSectionEnabled('brands') && $web_config['brand_setting'] && $brands->count() > 0)
             <section class="container rtl">
 
                 <div class="section-header align-items-center mb-1">
@@ -226,7 +248,7 @@ session()->forget('isNewCustomerInSession');
             </section>
         @endif
 
-        @if ($homeCategories->count() > 0)
+        @if (isHomeSectionEnabled('category_products') && $homeCategories->count() > 0)
             <div class="d-flex flex-column gap-20" data-home-category-sections @if ($homeCategorySectionsNextPage !== null) data-home-category-sections-url="{{ $homeCategorySectionsUrl }}" @endif>
                 @include('web-views.partials._category-wise-products', ['decimal_point_settings' => $decimalPointSettings])
                 @include('web-views.partials._category-wise-products-loader')

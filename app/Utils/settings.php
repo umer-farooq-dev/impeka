@@ -125,6 +125,16 @@ if (! function_exists('isProductExtraDetailEnabled')) {
     }
 }
 
+if (! function_exists('isHomeSectionEnabled')) {
+    /** A homepage section shows unless the admin turned it off in Website Setup. */
+    function isHomeSectionEnabled(string $section): bool
+    {
+        $setup = getWebConfig(name: BusinessSettingService::HOME_SECTIONS_SETUP);
+
+        return ! is_array($setup) || ! array_key_exists($section, $setup) || (bool) $setup[$section];
+    }
+}
+
 if (! function_exists('getInHouseShopConfig')) {
     function getInHouseShopConfig($key = null): string|object|array|null
     {

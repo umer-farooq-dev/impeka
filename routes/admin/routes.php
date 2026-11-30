@@ -1165,6 +1165,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::controller(WebsiteSetupController::class)->group(function () {
                 Route::get('website-setup', 'index')->name('website-setup');
                 Route::post('website-setup', 'updateWebsiteSetup');
+                Route::post('website-setup/home-section', 'updateHomeSection')->name('website-setup.home-section');
             });
 
             Route::group(['prefix' => 'vendor-settings', 'as' => 'vendor-settings.'], function () {

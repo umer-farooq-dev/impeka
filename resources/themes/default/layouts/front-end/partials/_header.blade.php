@@ -47,7 +47,7 @@
                             <button class="sh-search__submit" type="submit" aria-label="{{ translate('Search') }}">
                                 <i class="fi fi-rr-search"></i>
                             </button>
-                            <span class="sh-searchbar__cancel close-search-form-mobile d-md-none">
+                            <span class="sh-searchbar__cancel close-search-form-mobile">
                                 {{ translate('Cancel') }}
                             </span>
                         </div>
@@ -61,7 +61,7 @@
                 </div>
 
                 <div class="sh-tools navbar-toolbar">
-                    <a class="sh-tool open-search-form-mobile d-md-none" href="javascript:"
+                    <a class="sh-tool open-search-form-mobile" href="javascript:"
                        aria-label="{{ translate('Search') }}">
                         <i class="fi fi-rr-search"></i>
                     </a>
@@ -102,7 +102,7 @@
         <div class="sh-nav navbar-stuck-menu d-none d-md-block">
             <div class="container sh-nav__inner">
                 @if($isHomePage)
-                <a class="sh-catalog sh-catalog--static">
+                <a class="sh-catalog sh-catalog--static" href="{{ route('categories') }}">
                 @else
                 <a class="sh-catalog {{ count($categories) > 0 ? 'category-menu-toggle-btn' : '' }}"
                    href="{{ count($categories) > 0 ? 'javascript:' : route('categories') }}">
