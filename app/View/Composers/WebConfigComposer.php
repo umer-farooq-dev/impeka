@@ -105,6 +105,7 @@ class WebConfigComposer
             'primary_color' => $colors['primary'] ?? '',
             'secondary_color' => $colors['secondary'] ?? '',
             'primary_color_light' => $colors['primary_light'] ?? '',
+            'typography' => array_merge(BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY, array_intersect_key((array) ($this->setting(BusinessSettingService::STOREFRONT_TYPOGRAPHY) ?: []), BusinessSettingService::DEFAULT_STOREFRONT_TYPOGRAPHY)),
             'panel_sidebar_color' => $colors['panel-sidebar'] ?? '',
             'name' => $this->settingRow('company_name'),
             'company_name' => $this->setting('company_name'),

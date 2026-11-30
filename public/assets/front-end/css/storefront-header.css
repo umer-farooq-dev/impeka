@@ -1355,3 +1355,60 @@
         block-size: 13px;
     }
 }
+
+/* Luxury header: light navigation bar, gold accents, larger logo. Colours come from admin settings. */
+.sh-header .sh-brand img {
+    max-block-size: 54px;
+}
+
+.sh-nav {
+    background-color: #fff;
+    border-top: 1px solid rgba(var(--web-primary-rgb), 0.18);
+    border-bottom: 1px solid rgba(var(--web-primary-rgb), 0.18);
+}
+
+.sh-nav__inner {
+    justify-content: center;
+}
+
+.sh-header .sh-menu__link {
+    color: var(--web-secondary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    border-radius: 0;
+    position: relative;
+}
+
+.sh-header .sh-menu__link:hover,
+.sh-header .sh-menu__link:focus,
+.sh-menu > li.is-active > .sh-menu__link {
+    color: var(--web-primary);
+    background-color: transparent;
+}
+
+.sh-menu > li.is-active > .sh-menu__link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 16px;
+    inset-block-end: 2px;
+    block-size: 2px;
+    background-color: var(--web-primary);
+}
+
+.sh-header .sh-catalog,
+.sh-header .sh-catalog--static {
+    background-color: var(--web-secondary);
+    color: #fff;
+}
+
+.sh-header .sh-catalog:hover,
+.sh-header .sh-catalog:focus,
+.sh-header .sh-catalog.show {
+    background-color: var(--web-primary);
+    color: #fff;
+}
+
+.sh-header .sh-brand {
+    max-inline-size: 210px;
+}

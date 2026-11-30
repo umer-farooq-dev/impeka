@@ -25,6 +25,16 @@ class BusinessSettingService extends BaseService
 {
     public const COMPANY_IMAGE_DIRECTORY = 'company/';
 
+    public const STOREFRONT_TYPOGRAPHY = 'storefront_typography';
+
+    /** Google Fonts the admin can pick for the customer website. */
+    public const STOREFRONT_FONTS = [
+        'Open Sans', 'Jost', 'Montserrat', 'Poppins', 'Inter', 'Lato', 'Nunito Sans', 'Raleway',
+        'Playfair Display', 'Cormorant Garamond', 'Bodoni Moda', 'Cinzel', 'Libre Baskerville', 'Lora', 'Marcellus', 'DM Serif Display',
+    ];
+
+    public const DEFAULT_STOREFRONT_TYPOGRAPHY = ['heading_font' => 'Open Sans', 'body_font' => 'Open Sans'];
+
     public const REASON_FAVICON_NOT_SQUARED = 'favicon_not_squared';
 
     private const FAVICON_SIZE = 192;

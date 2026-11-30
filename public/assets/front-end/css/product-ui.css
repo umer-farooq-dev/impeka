@@ -773,3 +773,31 @@ a.pd-title:hover {
     block-size: 18px;
     margin-block-start: 0;
 }
+
+/* Luxury product card: soft lift, heading font and a gold price. */
+.product-single-hover {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--web-primary-rgb), 0.12);
+    box-shadow: 0 8px 22px rgba(28, 26, 23, 0.07);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-single-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(28, 26, 23, 0.13);
+}
+
+.product-single-hover .inline_product img {
+    border-radius: 10px;
+}
+
+.product-single-hover .single-product-details .text-dark,
+.product-single-hover h3 {
+    font-family: var(--font-heading);
+}
+
+.product-single-hover .for-discount-value {
+    background: var(--web-primary) !important;
+    border-radius: 4px;
+}

@@ -20,14 +20,11 @@ session()->forget('isNewCustomerInSession');
         @php($decimalPointSettings = !empty(getWebConfig(name: 'decimal_point_settings')) ? getWebConfig(name: 'decimal_point_settings') : 0)
 
         @include('web-views.partials._home-top-slider',['bannerTypeMainBanner'=>$bannerTypeMainBanner])
-        @if ($flashDeal['flashDeal'] && $flashDeal['flashDealProducts'] && count($flashDeal['flashDealProducts']) > 0)
-            @include('web-views.partials._flash-deal', ['decimal_point_settings'=>$decimalPointSettings])
+        @php($companyReliability = getWebConfig(name: 'company_reliability'))
+        @if($companyReliability != null)
+            @include('web-views.partials._company-reliability')
         @endif
-
-        @if(function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status'))
-            @include(auctionThemeView('web-views.partials._auction-home-slider'), ['auctionProducts' => $auctionProducts])
-       @endif
-
+        @include('web-views.partials._category-section-home')
         @if ($featuredProductsList->count() > 0 )
             <div class="container">
                 <div class="__inline-62 section-card-margin">
@@ -56,8 +53,40 @@ session()->forget('isNewCustomerInSession');
                 </div>
             </div>
         @endif
+        @if ($flashDeal['flashDeal'] && $flashDeal['flashDealProducts'] && count($flashDeal['flashDealProducts']) > 0)
+            @include('web-views.partials._flash-deal', ['decimal_point_settings'=>$decimalPointSettings])
+        @endif
+        @if ($bannerTypeMainSectionBanners->isNotEmpty())
+            <div class="container rtl">
+                <div class="row g-3">
+                    @foreach ($bannerTypeMainSectionBanners->take(3) as $mainSectionBanner)
+                        <div class="col-md-{{ 12 / min(3, $bannerTypeMainSectionBanners->count()) }}">
+                            <a href="{{ $mainSectionBanner->url }}" class="d-block position-relative overflow-hidden rounded">
+                                <img loading="lazy" class="d-block footer_banner_img __inline-63" alt="{{ $mainSectionBanner->title ?: translate('Banner') }}"
+                                     src="{{ getStorageImages(path: $mainSectionBanner->photo_full_url, type: 'wide-banner') }}">
+                                @if(filled($mainSectionBanner->title))
+                                    <span class="position-absolute top-0 h-100 d-flex flex-column justify-content-center p-4 max-w-500 text-align-direction">
+                                        <span class="h5 text-dark mb-1">{{ $mainSectionBanner->title }}</span>
+                                        @if(filled($mainSectionBanner->sub_title))
+                                            <span class="fs-14 text-dark mb-2">{{ $mainSectionBanner->sub_title }}</span>
+                                        @endif
+                                        @if(filled($mainSectionBanner->button_text))
+                                            <span class="btn btn--primary btn-sm align-self-start">{{ $mainSectionBanner->button_text }} <i class="fi fi-rr-arrow-small-right"></i></span>
+                                        @endif
+                                    </span>
+                                @endif
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
-        @include('web-views.partials._category-section-home')
+        @if(function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status'))
+            @include(auctionThemeView('web-views.partials._auction-home-slider'), ['auctionProducts' => $auctionProducts])
+       @endif
+
+
 
          @if($featuredDealProducts->isNotEmpty())
             <section class="featured_deal pb-3">
@@ -88,18 +117,6 @@ session()->forget('isNewCustomerInSession');
 
         @include('web-views.partials._clearance-sale-products', ['clearanceSaleProducts' => $clearanceSaleProducts])
 
-        @if ($bannerTypeMainSectionBanners->isNotEmpty())
-            <div class="container rtl pt-0 px-0 px-md-3">
-                <div class="owl-theme owl-carousel main-section-banner-slider" data-loop="{{ $bannerTypeMainSectionBanners->count() > 1 ? 1 : 0 }}">
-                    @foreach ($bannerTypeMainSectionBanners as $mainSectionBanner)
-                        <a href="{{ $mainSectionBanner->url }}" target="_blank" class="cursor-pointer d-block">
-                            <img loading="lazy" class="d-block footer_banner_img __inline-63" alt="{{ translate('Banner') }}"
-                                 src="{{ getStorageImages(path: $mainSectionBanner->photo_full_url, type: 'wide-banner') }}">
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        @endif
 
         @php($businessMode = getWebConfig(name: 'business_mode'))
         @if ($businessMode == 'multi' && count($topVendorsList) > 0)
@@ -216,10 +233,6 @@ session()->forget('isNewCustomerInSession');
             </div>
         @endif
 
-        @php($companyReliability = getWebConfig(name: 'company_reliability'))
-        @if($companyReliability != null)
-            @include('web-views.partials._company-reliability')
-        @endif
     </div>
 
     <span id="direction-from-session" data-value="{{ session()->get('direction') }}"></span>

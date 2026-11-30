@@ -295,9 +295,7 @@
                                             <i class="fi fi-sr-lightbulb-on text-info"></i>
                                             <span>
                                                 {{ translate('Primary color is used for the website header, buttons and links. Secondary color is used for secondary buttons and accents.') }}
-                                                @if(theme_root_path() == 'theme_aster')
-                                                    {{ translate('Primary light color is used for the header top bar, section backgrounds and filter tags.') }}
-                                                @endif
+                                                {{ translate('Primary light color is used for section backgrounds, cards and filter tags.') }}
                                             </span>
                                         </div>
                                     </div>
@@ -327,19 +325,41 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            @if(theme_root_path() == 'theme_aster')
-                                                <div class="col-lg-3">
-                                                    <div class="form-group">
-                                                        <label class="form-label text-capitalize" for="">
-                                                            {{ translate('Primary light color') }}
-                                                        </label>
-                                                        <div class="d-flex align-items-center gap-10 bg-white border rounded py-2 px-10">
-                                                            <input type="color" name="primary_light" value="{{ $businessSetting['primary_color_light'] }}" class="form-control form-control_color color-code-preview">
-                                                            <span class="fs-14 fw-medium text-dark color-code color-code-selection">#073B74</span>
-                                                        </div>
+                                            <div class="col-lg-3">
+                                                <div class="form-group">
+                                                    <label class="form-label text-capitalize" for="">
+                                                        {{ translate('Primary light color') }}
+                                                    </label>
+                                                    <div class="d-flex align-items-center gap-10 bg-white border rounded py-2 px-10">
+                                                        <input type="color" name="primary_light" value="{{ $businessSetting['primary_color_light'] }}" class="form-control form-control_color color-code-preview">
+                                                        <span class="fs-14 fw-medium text-dark color-code color-code-selection">#073B74</span>
                                                     </div>
                                                 </div>
-                                            @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card card-sm shadow-1">
+                                <div class="card-body">
+                                    <div class="pb-12 pb-sm-20">
+                                        <h3>{{ translate('Typography') }}</h3>
+                                        <p class="mb-0 fs-12">{{ translate('Choose the fonts used on the customer website. Headings use the heading font, all other text uses the body font.') }}</p>
+                                    </div>
+                                    <div class="p-12 p-sm-20 bg-section rounded">
+                                        <div class="row g-4">
+                                            @foreach(['heading_font' => translate('Heading font'), 'body_font' => translate('Body font')] as $fontKey => $fontLabel)
+                                                <div class="col-lg-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="{{ $fontKey }}">{{ $fontLabel }}</label>
+                                                        <select name="{{ $fontKey }}" id="{{ $fontKey }}" class="custom-select">
+                                                            @foreach($businessSetting['fonts'] as $fontName)
+                                                                <option value="{{ $fontName }}" {{ $businessSetting['typography'][$fontKey] === $fontName ? 'selected' : '' }}>{{ $fontName }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            @endforeach
                                         </div>
                                     </div>
                                 </div>
