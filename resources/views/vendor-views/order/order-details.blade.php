@@ -852,6 +852,7 @@ translate('Expense bearer: :bearer', ['bearer' => match($order['coupon_discount_
                             </select>
                         </div>
                         @include('admin-views.order.partials._fulfillment-stage', ['stageRoute' => route('vendor.retail.orders.fulfillment-stage')])
+                        @include('admin-views.order.partials._bag-serials', ['serialRoute' => route('vendor.retail.orders.bag-serials')])
                         <div
                             class="d-flex justify-content-between align-items-center gap-10 form-control flex-wrap h-100">
                             <span class="title-color">

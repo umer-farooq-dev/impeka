@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v6\Customer;
 
 use App\Http\Controllers\RestAPI\v6\BaseApiController;
+use App\Models\ProductSerial;
 use App\Services\New\ProductSerialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,35 @@ class AuthenticityController extends BaseApiController
                 'slug' => $serial->product->slug,
                 'thumbnail_full_url' => $serial->product->thumbnail_full_url,
             ] : null,
+            'owner' => $verification['owner'],
+        ]);
+    }
+
+    /** Bags registered to the signed-in customer. */
+    public function getMyBags(Request $request): JsonResponse
+    {
+        $serials = ProductSerial::query()
+            ->with('product:id,name,slug,thumbnail,thumbnail_storage_type')
+            ->where('customer_id', $request->user()->id)
+            ->whereNotNull('order_id')
+            ->latest('sold_at')
+            ->paginate(perPage: (int) ($request['limit'] ?? DEFAULT_DATA_LIMIT), page: (int) ($request['offset'] ?? 1));
+
+        return $this->responseFormatter(config: config('response.data_fetched'), content: [
+            'total_size' => $serials->total(),
+            'limit' => $serials->perPage(),
+            'offset' => $serials->currentPage(),
+            'bags' => collect($serials->items())->map(fn (ProductSerial $serial): array => [
+                'serial_number' => $serial->serial_number,
+                'order_id' => $serial->order_id,
+                'purchased_at' => $serial->sold_at?->toIso8601String(),
+                'product' => $serial->product ? [
+                    'id' => $serial->product->id,
+                    'name' => $serial->product->name,
+                    'slug' => $serial->product->slug,
+                    'thumbnail_full_url' => $serial->product->thumbnail_full_url,
+                ] : null,
+            ])->values(),
         ]);
     }
 }

@@ -19,6 +19,12 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="ai-insights" aria-label="Pin"></button></div>
                 </a>
             @endif
+            @if (Helpers::module_permission_check('retail.catalog'))
+                <a class="v2-nav-item {{ Request::is('admin/retail/product-authenticity*') ? 'v2-is-active' : '' }}" data-item="product-authenticity" href="{{ route('admin.retail.product-authenticity.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Serial Numbers') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-authenticity" aria-label="Pin"></button></div>
+                </a>
+            @endif
             @if (Helpers::module_permission_check('retail.pos') && businessModuleItemVisible('pos'))
                 <a class="v2-nav-item {{ Request::is('admin/retail/pos*') ? 'v2-is-active' : '' }}" data-item="pos" href="{{ route('admin.retail.pos.index') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('POS') }}</span></span>
@@ -280,10 +286,6 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="Pin"></button></div>
                     </a>
                 @endif
-                <a class="v2-nav-item {{ Request::is('admin/retail/product-authenticity*') ? 'v2-is-active' : '' }}" data-item="product-authenticity" href="{{ route('admin.retail.product-authenticity.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product Authenticity') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-authenticity" aria-label="Pin"></button></div>
-                </a>
             </div>
         @endif
     </div>

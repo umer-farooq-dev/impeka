@@ -185,6 +185,11 @@
                                         <a class="widget-list-link"
                                            href="{{ route('track-order.index') }}">{{ translate('Track Order') }}</a>
                                     </li>
+                                    @if(getWebConfig(name: 'product_authenticity_setup')['status'] ?? false)
+                                        <li class="widget-list-item">
+                                            <a class="widget-list-link" href="{{ route('authenticity.index') }}">{{ translate('Track Your Bag') }}</a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </div>
                             <div class="col-sm-4 col-6 footer-padding-bottom text-start">

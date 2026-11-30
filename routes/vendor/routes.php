@@ -193,6 +193,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             });
 
             Route::group(['prefix' => 'retail/orders', 'as' => 'retail.orders.'], function () {
+                Route::post('bag-serials', [ProductAuthenticityController::class, 'updateOrderSerials'])->name('bag-serials');
                 Route::controller(OrderController::class)->group(function () {
                     Route::get('list/{status}', 'index')->name('list');
                     Route::get('customers', 'getCustomers')->name('customers');

@@ -293,6 +293,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     });
 
     Route::group(['prefix' => 'retail/orders', 'as' => 'retail.orders.', 'middleware' => ['module:retail.orders']], function () {
+        Route::post('bag-serials', [ProductAuthenticityController::class, 'updateOrderSerials'])->name('bag-serials');
         Route::controller(OrderController::class)->group(function () {
             Route::get('list/{status}', 'index')->name('list');
             Route::get('export-excel/{status}', 'exportList')->name('export-excel');

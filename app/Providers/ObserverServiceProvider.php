@@ -55,6 +55,7 @@ use App\Observers\OrderClosingObserver;
 use App\Observers\OrderDailySummaryObserver;
 use App\Observers\OrderDetailAggregateObserver;
 use App\Observers\OrderDetailDailySummaryObserver;
+use App\Observers\OrderSerialReleaseObserver;
 use App\Observers\OrderTransactionDailySummaryObserver;
 use App\Observers\ProductDiscountedPriceObserver;
 use App\Observers\ProductFacetCountObserver;
@@ -134,6 +135,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         Order::observe(ShopOrderCountCacheObserver::class);
         Order::observe(OrderDailySummaryObserver::class);
+        Order::observe(OrderSerialReleaseObserver::class);
         Product::observe(ProductFacetCountObserver::class);
         Product::observe(ProductPortfolioCountObserver::class);
         OrderDetail::observe(OrderDetailDailySummaryObserver::class);

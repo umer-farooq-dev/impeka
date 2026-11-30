@@ -10,6 +10,7 @@ use App\Services\New\OrderDetailService;
 use App\Services\New\OrderDetailsRewardsService;
 use App\Services\New\OrderTaxService;
 use App\Services\New\ProductRetailService;
+use App\Services\New\ProductSerialService;
 use App\Services\New\Promotion\PromotionAttributionResolver;
 use App\Services\New\StorageService;
 
@@ -23,6 +24,7 @@ class VendorOrderCreateDetailsListener
         private readonly DigitalProductVariationService $digitalProductVariationService,
         private readonly StorageService $storageService,
         private readonly PromotionAttributionResolver $promotionAttributionResolver,
+        private readonly ProductSerialService $productSerialService,
     ) {}
 
     public function handle(VendorOrderPlacedEvent $event): void
@@ -80,6 +82,8 @@ class VendorOrderCreateDetailsListener
                 loyaltyPointSettings: $event->loyaltyPointSettings,
             );
         }
+
+        $this->productSerialService->assignForOrder(orderId: $event->orderId);
     }
 
     /** @return array<string, mixed> */

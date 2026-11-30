@@ -2,6 +2,8 @@
 
 namespace App\Services\New;
 
+use App\Models\Order;
+use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductSerial;
 use App\Models\ProductSerialScan;
@@ -21,7 +23,30 @@ class ProductSerialService extends BaseService
         'serial_prefix' => 'IMP',
         'require_security_code' => 1,
         'suspicious_scan_limit' => 5,
+        'auto_assign_on_order' => 1,
+        'owner_display' => self::OWNER_DISPLAY_MASKED,
     ];
+
+    public const OWNER_DISPLAY_HIDDEN = 'hidden';
+
+    public const OWNER_DISPLAY_MASKED = 'masked';
+
+    public const OWNER_DISPLAY_FULL = 'full';
+
+    public const OWNER_DISPLAYS = [self::OWNER_DISPLAY_HIDDEN, self::OWNER_DISPLAY_MASKED, self::OWNER_DISPLAY_FULL];
+
+    /** Order statuses that hand the serial back to the product, because the bag came back or never left. */
+    public const RELEASE_ORDER_STATUSES = ['canceled', 'failed', 'returned'];
+
+    public const AVAILABILITY_UNASSIGNED = 'unassigned';
+
+    public const AVAILABILITY_IN_STOCK = 'in_stock';
+
+    public const AVAILABILITY_SOLD = 'sold';
+
+    public const AVAILABILITIES = [self::AVAILABILITY_UNASSIGNED, self::AVAILABILITY_IN_STOCK, self::AVAILABILITY_SOLD];
+
+    public const MAX_ATTACH_PER_REQUEST = 500;
 
     public const STATUS_INACTIVE = 'inactive';
 
@@ -75,7 +100,7 @@ class ProductSerialService extends BaseService
         array $filters = [],
     ): Collection|LengthAwarePaginator {
         $query = $this->query()
-            ->with(['product:id,name,thumbnail,thumbnail_storage_type,added_by,user_id'])
+            ->with(['product:id,name,thumbnail,thumbnail_storage_type,added_by,user_id', 'order:id,customer_id,is_guest,shipping_address_data,billing_address_data', 'order.customer:id,f_name,l_name'])
             ->when($searchValue, fn (Builder $builder) => $builder->where(function (Builder $inner) use ($searchValue): void {
                 $like = '%'.$this->escapeLikeWildcards($searchValue).'%';
                 $inner->where('serial_number', 'like', $like)->orWhere('batch', 'like', $like);
@@ -84,6 +109,9 @@ class ProductSerialService extends BaseService
             ->when(! empty($filters['product_id']), fn (Builder $builder) => $builder->where('product_id', $filters['product_id']))
             ->when(! empty($filters['batch']), fn (Builder $builder) => $builder->where('batch', $filters['batch']))
             ->when(! empty($filters['flagged']), fn (Builder $builder) => $builder->where('is_flagged', true))
+            ->when(($filters['availability'] ?? null) === self::AVAILABILITY_UNASSIGNED, fn (Builder $builder) => $builder->whereNull('product_id'))
+            ->when(($filters['availability'] ?? null) === self::AVAILABILITY_IN_STOCK, fn (Builder $builder) => $builder->whereNotNull('product_id')->whereNull('order_id'))
+            ->when(($filters['availability'] ?? null) === self::AVAILABILITY_SOLD, fn (Builder $builder) => $builder->whereNotNull('order_id'))
             ->when(array_key_exists('shop_id', $filters), fn (Builder $builder) => $builder->where('shop_id', $filters['shop_id']))
             ->orderByDesc('id');
 
@@ -110,9 +138,12 @@ class ProductSerialService extends BaseService
             ->selectRaw("SUM(status = 'inactive') as inactive")
             ->selectRaw("SUM(status = 'revoked') as revoked")
             ->selectRaw('SUM(is_flagged = 1) as flagged')
+            ->selectRaw('SUM(product_id IS NULL) as unassigned')
+            ->selectRaw('SUM(product_id IS NOT NULL AND order_id IS NULL) as in_stock')
+            ->selectRaw('SUM(order_id IS NOT NULL) as sold')
             ->first();
 
-        return array_map('intval', $row?->only(['total', 'active', 'inactive', 'revoked', 'flagged']) ?? []);
+        return array_map('intval', $row?->only(['total', 'active', 'inactive', 'revoked', 'flagged', 'unassigned', 'in_stock', 'sold']) ?? []);
     }
 
     /** @return array<int, string> product id => name */
@@ -139,7 +170,7 @@ class ProductSerialService extends BaseService
     }
 
     /** @return Collection<int, ProductSerial> */
-    public function generate(int $productId, int $quantity, ?string $batch, bool $activate, string $addedBy, ?int $shopId): Collection
+    public function generate(?int $productId, int $quantity, ?string $batch, bool $activate, string $addedBy, ?int $shopId): Collection
     {
         $quantity = max(1, min($quantity, self::MAX_GENERATE_QUANTITY));
         $prefix = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $this->settings()['serial_prefix'])) ?: self::DEFAULT_SETTINGS['serial_prefix'];
@@ -207,9 +238,10 @@ class ProductSerialService extends BaseService
      */
     public function verify(?string $serialNumber, ?string $token, ?string $securityCode, string $source, ?string $ip, ?string $userAgent): array
     {
+        $relations = ['product', 'order:id,customer_id,is_guest,shipping_address_data,billing_address_data', 'order.customer:id,f_name,l_name'];
         $serial = match (true) {
-            filled($token) => $this->query()->with('product')->where('token', $token)->first(),
-            filled($serialNumber) => $this->query()->with('product')->where('serial_number', strtoupper(trim($serialNumber)))->first(),
+            filled($token) => $this->query()->with($relations)->where('token', $token)->first(),
+            filled($serialNumber) => $this->query()->with($relations)->where('serial_number', strtoupper(trim($serialNumber)))->first(),
             default => null,
         };
 
@@ -242,7 +274,272 @@ class ProductSerialService extends BaseService
             'user_agent' => $userAgent ? mb_substr($userAgent, 0, 255) : null,
         ]);
 
-        return ['result' => $result, 'serial' => $serial, 'previous_verifications' => $previousVerifications];
+        return [
+            'result' => $result,
+            'serial' => $serial,
+            'previous_verifications' => $previousVerifications,
+            'owner' => $result === self::RESULT_AUTHENTIC ? $this->getOwnerInfo(serial: $serial) : null,
+        ];
+    }
+
+    /**
+     * Who bought this bag, shown on the public verify page. The name follows the admin privacy setting.
+     *
+     * @return array{is_sold: bool, name: ?string, purchased_at: ?string}
+     */
+    public function getOwnerInfo(ProductSerial $serial, ?string $display = null): array
+    {
+        if ($serial->order_id === null) {
+            return ['is_sold' => false, 'name' => null, 'purchased_at' => null];
+        }
+
+        $display ??= $this->settings()['owner_display'];
+        $name = match ($display) {
+            self::OWNER_DISPLAY_FULL => $this->getBuyerName(serial: $serial),
+            self::OWNER_DISPLAY_MASKED => $this->maskName(name: $this->getBuyerName(serial: $serial)),
+            default => null,
+        };
+
+        return [
+            'is_sold' => true,
+            'name' => $name,
+            'purchased_at' => $serial->sold_at?->toDateString(),
+        ];
+    }
+
+    public function getBuyerName(ProductSerial $serial): ?string
+    {
+        $order = $serial->order;
+        if ($order === null) {
+            return null;
+        }
+
+        $customerName = trim(($order->customer?->f_name ?? '').' '.($order->customer?->l_name ?? ''));
+        if (! $order->is_guest && $customerName !== '') {
+            return $customerName;
+        }
+
+        $address = (array) ($order->shipping_address_data ?? $order->billing_address_data ?? []);
+
+        return filled($address['contact_person_name'] ?? null) ? trim((string) $address['contact_person_name']) : ($customerName ?: null);
+    }
+
+    /**
+     * Attach printed serials that arrived on bags to a product. Each serial can belong to one product only.
+     *
+     * @return array{attached: array<int, string>, rejected: array<int, string>}
+     */
+    public function attachToProduct(Model $product, string|array|null $serialNumbers, bool $byAdmin): array
+    {
+        $numbers = $this->parseSerialNumbers(input: $serialNumbers);
+        if ($numbers === []) {
+            return ['attached' => [], 'rejected' => []];
+        }
+
+        $attached = DB::transaction(function () use ($numbers, $product, $byAdmin): array {
+            $serials = $this->query()
+                ->whereIn('serial_number', $numbers)
+                ->whereNull('product_id')
+                ->where('status', '!=', self::STATUS_REVOKED)
+                ->where(fn (Builder $builder) => $byAdmin
+                    ? $builder->where('added_by', 'admin')->orWhere('shop_id', $product->shop_id)
+                    : $builder->where('shop_id', $product->shop_id))
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($serials as $serial) {
+                $serial->fill([
+                    'product_id' => $product->id,
+                    'shop_id' => $product->shop_id,
+                    'status' => self::STATUS_ACTIVE,
+                    'activated_at' => $serial->activated_at ?? now(),
+                ])->save();
+            }
+
+            return $serials->pluck('serial_number')->all();
+        });
+
+        return ['attached' => $attached, 'rejected' => array_values(array_diff($numbers, $attached))];
+    }
+
+    /** Remove unsold serials from a product, so they can be attached to another one. */
+    public function detachFromProduct(Model $product, array $serialIds): int
+    {
+        if ($serialIds === []) {
+            return 0;
+        }
+
+        return $this->query()
+            ->where('product_id', $product->id)
+            ->whereNull('order_id')
+            ->whereIn('id', array_map('intval', $serialIds))
+            ->update(['product_id' => null, 'updated_at' => now()]);
+    }
+
+    /** Attach and detach serials from the product form in one step. */
+    public function syncFromProductForm(?Model $product, array $data, bool $byAdmin): array
+    {
+        if ($product === null || ! array_key_exists('bag_serial_numbers', $data)) {
+            return ['attached' => [], 'rejected' => []];
+        }
+
+        $this->detachFromProduct(product: $product, serialIds: (array) ($data['detach_serial_ids'] ?? []));
+
+        return $this->attachToProduct(product: $product, serialNumbers: $data['bag_serial_numbers'], byAdmin: $byAdmin);
+    }
+
+    /** @return Collection<int, ProductSerial> */
+    public function getProductSerials(int $productId): Collection
+    {
+        return $this->query()
+            ->with(['order:id,customer_id,is_guest,shipping_address_data,billing_address_data', 'order.customer:id,f_name,l_name'])
+            ->where('product_id', $productId)
+            ->orderByRaw('order_id IS NULL DESC')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
+    /** @return Collection<int, ProductSerial> */
+    public function getAvailableForProduct(int $productId, int $limit = 200): Collection
+    {
+        return $this->query()
+            ->where('product_id', $productId)
+            ->whereNull('order_id')
+            ->where('status', '!=', self::STATUS_REVOKED)
+            ->orderBy('id')
+            ->limit($limit)
+            ->get(['id', 'serial_number']);
+    }
+
+    /** Give each physical order line its bag serials from the product's unsold stock. */
+    public function assignForOrder(int $orderId): int
+    {
+        if (! $this->settings()['auto_assign_on_order']) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($orderId): int {
+            $order = Order::query()->find($orderId, ['id', 'customer_id', 'is_guest']);
+            if ($order === null) {
+                return 0;
+            }
+
+            $assigned = 0;
+            $details = OrderDetail::query()
+                ->where('order_id', $orderId)
+                ->whereNotNull('product_id')
+                ->withCount('productSerials')
+                ->get(['id', 'order_id', 'product_id', 'qty']);
+
+            foreach ($details as $detail) {
+                $needed = (int) $detail->qty - (int) $detail->product_serials_count;
+                if ($needed <= 0) {
+                    continue;
+                }
+
+                $serials = $this->query()
+                    ->where('product_id', $detail->product_id)
+                    ->whereNull('order_id')
+                    ->where('status', '!=', self::STATUS_REVOKED)
+                    ->orderBy('id')
+                    ->limit($needed)
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($serials as $serial) {
+                    $this->markSold(serial: $serial, order: $order, orderDetailId: $detail->id);
+                    $assigned++;
+                }
+            }
+
+            return $assigned;
+        });
+    }
+
+    /** Hand serials back to their product when an order is canceled, failed or returned. */
+    public function releaseForOrder(int $orderId): int
+    {
+        return $this->query()->where('order_id', $orderId)->update([
+            'order_id' => null,
+            'order_detail_id' => null,
+            'customer_id' => null,
+            'sold_at' => null,
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Set the exact serials packed for one order line, chosen by the admin or vendor at packing time.
+     *
+     * @param  array<int, int|string|null>  $serialIds
+     */
+    public function syncOrderDetailSerials(OrderDetail $orderDetail, array $serialIds, ?int $shopId = null): bool
+    {
+        $serialIds = array_values(array_unique(array_filter(array_map('intval', $serialIds))));
+        if (count($serialIds) > (int) $orderDetail->qty) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($orderDetail, $serialIds, $shopId): bool {
+            $order = Order::query()->find($orderDetail->order_id, ['id', 'customer_id', 'is_guest']);
+            $chosen = $this->query()
+                ->whereIn('id', $serialIds)
+                ->where('product_id', $orderDetail->product_id)
+                ->where('status', '!=', self::STATUS_REVOKED)
+                ->where(fn (Builder $builder) => $builder->whereNull('order_id')->orWhere('order_detail_id', $orderDetail->id))
+                ->when($shopId !== null, fn (Builder $builder) => $builder->where('shop_id', $shopId))
+                ->lockForUpdate()
+                ->get();
+
+            if ($order === null || $chosen->count() !== count($serialIds)) {
+                return false;
+            }
+
+            $this->query()
+                ->where('order_detail_id', $orderDetail->id)
+                ->whereNotIn('id', $serialIds)
+                ->update(['order_id' => null, 'order_detail_id' => null, 'customer_id' => null, 'sold_at' => null, 'updated_at' => now()]);
+
+            foreach ($chosen->whereNull('order_id') as $serial) {
+                $this->markSold(serial: $serial, order: $order, orderDetailId: $orderDetail->id);
+            }
+
+            return true;
+        });
+    }
+
+    private function markSold(ProductSerial $serial, Model $order, int $orderDetailId): void
+    {
+        $serial->fill([
+            'order_id' => $order->id,
+            'order_detail_id' => $orderDetailId,
+            'customer_id' => $order->is_guest ? null : $order->customer_id,
+            'sold_at' => now(),
+            'status' => self::STATUS_ACTIVE,
+            'activated_at' => $serial->activated_at ?? now(),
+        ])->save();
+    }
+
+    /** @return array<int, string> */
+    private function parseSerialNumbers(string|array|null $input): array
+    {
+        $parts = is_array($input) ? $input : preg_split('/[\s,;]+/', (string) $input);
+
+        return array_slice(array_values(array_unique(array_filter(array_map(
+            fn ($value): string => mb_substr(strtoupper(trim((string) $value)), 0, 64),
+            $parts ?: [],
+        )))), 0, self::MAX_ATTACH_PER_REQUEST);
+    }
+
+    private function maskName(?string $name): ?string
+    {
+        if (blank($name)) {
+            return null;
+        }
+
+        return collect(preg_split('/\s+/', trim($name)))
+            ->map(fn (string $part): string => mb_substr($part, 0, 1).str_repeat('*', max(2, min(4, mb_strlen($part) - 1))))
+            ->implode(' ');
     }
 
     public function securityCodeRequired(): bool

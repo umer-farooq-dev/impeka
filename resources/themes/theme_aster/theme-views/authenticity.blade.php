@@ -1,13 +1,13 @@
 @extends('theme-views.layouts.app')
 
-@section('title', translate('Product Authenticity').' | '.$web_config['company_name'].' '.translate('eCommerce'))
+@section('title', translate('Verify & Track Your Bag').' | '.$web_config['company_name'].' '.translate('eCommerce'))
 
 @section('content')
     <main class="main-content d-flex flex-column gap-3 py-3 mb-sm-5">
         <div class="container">
             <div class="card h-100">
                 <div class="card-body py-xxl-5 py-lg-4 px-sm-4">
-                    <h2 class="mb-2 text-center">{{ translate('Verify Product Authenticity') }}</h2>
+                    <h2 class="mb-2 text-center">{{ translate('Verify & Track Your Bag') }}</h2>
                     <p class="text-muted text-center mb-4">{{ translate('Scan the QR code on the authenticity card or enter the serial number to check that your product is genuine') }}</p>
 
                     @if($verification)
@@ -29,6 +29,7 @@
                                     <div class="fs-14">{{ translate('Issued on') }}: {{ $serial->created_at->format('d M Y') }}</div>
                                 </div>
                             </div>
+                            @include('admin-views.product.partials._storefront-bag-owner')
                             @if($verification['previous_verifications'] > 0)
                                 <div class="alert alert-warning" role="alert">
                                     {{ translate('This serial has been verified :count times before. First verified on :date.', ['count' => $verification['previous_verifications'], 'date' => $serial->first_verified_at->format('d M Y')]) }}

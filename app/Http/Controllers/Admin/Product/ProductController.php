@@ -31,6 +31,7 @@ use App\Services\New\Deal\DealOfTheDayService;
 use App\Services\New\Deal\FlashDealProductService;
 use App\Services\New\DigitalProductVariationService;
 use App\Services\New\ProductRetailService;
+use App\Services\New\ProductSerialService;
 use App\Services\New\PublishingHouseService;
 use App\Services\New\RestockProductCustomerService;
 use App\Services\New\RestockProductService;
@@ -332,7 +333,7 @@ class ProductController extends BaseController
         $files = $request->allFiles();
 
         try {
-            $this->productService->create(
+            $createdProduct = $this->productService->create(
                 data: $data,
                 files: $files,
                 addedBy: ProductRetailService::ADDED_BY_ADMIN,
@@ -351,6 +352,7 @@ class ProductController extends BaseController
 
         updateSetupGuideCacheKey(key: 'add_new_product', panel: 'admin');
         ToastMagic::success(translate(':item added successfully', ['item' => translate('Product')]));
+        $this->syncBagSerials(product: $createdProduct, data: $data, byAdmin: true);
 
         return redirect()->route('admin.retail.products.list', ['in_house']);
     }
@@ -422,6 +424,7 @@ class ProductController extends BaseController
         }
 
         $updatedProduct = $this->productService->find(id: $product['id'], relations: ['retailDetail']);
+        $this->syncBagSerials(product: $updatedProduct ?? $product, data: $data, byAdmin: true);
         $this->productService->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
         $this->deactivateClearanceSaleBelowDiscount(product: $updatedProduct);
 
@@ -1291,5 +1294,17 @@ class ProductController extends BaseController
         $index = array_search(getSystemDefaultLanguage(), $languages, true);
 
         return array_values((array) $request['name'])[$index === false ? 0 : $index] ?? null;
+    }
+
+    private function syncBagSerials(?Model $product, array $data, bool $byAdmin): void
+    {
+        $result = app(ProductSerialService::class)->syncFromProductForm(product: $product, data: $data, byAdmin: $byAdmin);
+
+        if ($result['attached'] !== []) {
+            ToastMagic::success(translate(':count bag serial numbers added to this product', ['count' => count($result['attached'])]));
+        }
+        if ($result['rejected'] !== []) {
+            ToastMagic::error(translate('These serial numbers were not added because they do not exist or already belong to a product').': '.implode(', ', array_slice($result['rejected'], 0, 10)));
+        }
     }
 }
